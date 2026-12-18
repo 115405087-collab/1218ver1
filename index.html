@@ -1,0 +1,4840 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>脆皮捏捏夾娃娃機｜盲盒圖鑑×8款ASMR升級版</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ======================================================
+     * CSS 01. 色彩變數與全域重置
+     * ====================================================== */
+    :root {
+      --bg-cream: #FFFDF5;
+      --machine-yellow: #FFD43B;
+      --machine-amber: #F59F00;
+      --accent-pink: #FF6B9D;
+      --accent-red: #FA5252;
+      --text-dark: #2B2D42;
+      --text-muted: #6C757D;
+      --shadow-soft: 0 14px 36px rgba(245, 159, 0, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at 20% 15%, #FFF9DB 0%, #FFF3BF 45%, #FFE8A3 100%);
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    body.mode-desktop .mobile-only { display: none !important; }
+    body.mode-mobile .desktop-only { display: none !important; }
+
+    /* ======================================================
+     * CSS 02. 版型 A — 電腦版（左 3D 舞台＋右鍵盤狀態側欄）
+     * ====================================================== */
+    body.mode-desktop .app-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 356px;
+      gap: 16px;
+      max-width: 1360px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    body.mode-desktop .stage-card {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #FFF9E6;
+      border-radius: 26px;
+      border: 3px solid #FFE066;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.mode-desktop .control-sidebar {
+      min-width: 0;
+      min-height: 0;
+      background: rgba(255, 253, 245, 0.96);
+      border-radius: 26px;
+      border: 3px solid #FFE066;
+      box-shadow: var(--shadow-soft);
+      padding: 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    body.mode-desktop .sidebar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 9px;
+      border-bottom: 2px dashed #FFE066;
+    }
+
+    body.mode-desktop .sidebar-brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: #2B2D42;
+    }
+
+    body.mode-desktop .sidebar-brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    body.mode-desktop .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    body.mode-desktop .device-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: #F8F9FA;
+      border: 1.5px solid #DEE2E6;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    body.mode-desktop .panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    body.mode-desktop .start-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    body.mode-desktop .btn-primary {
+      width: 100%;
+      justify-content: center;
+      padding: 14px 20px;
+      font-size: 17px;
+    }
+
+    body.mode-desktop .arcade-controls {
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .key-status-card {
+      background: #FFF;
+      border: 2.5px solid #FFE066;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 2px 6px rgba(245, 159, 0, 0.08);
+    }
+
+    .active-key-banner {
+      background: #2B2D42;
+      color: #FFF;
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .active-key-banner .label {
+      font-size: 11px;
+      color: #ADB5BD;
+      font-weight: 700;
+    }
+
+    .active-key-banner .value {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #FFD43B;
+      min-height: 21px;
+    }
+
+    .keycap-monitor {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .keycap {
+      border: 2px solid #CED4DA;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F3F5 100%);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+      box-shadow: 0 3px 0 #ADB5BD;
+      transition: transform 0.07s ease, background 0.07s ease, border-color 0.07s ease;
+    }
+
+    .keycap .k-main { display: block; font-size: 14px; font-weight: 900; color: #2B2D42; line-height: 1.1; }
+    .keycap .k-sub { display: block; font-size: 10px; font-weight: 700; color: #868E96; margin-top: 2px; }
+    .keycap.space-cap { grid-column: 1 / span 3; padding: 8px; }
+
+    .keycap.is-active {
+      background: linear-gradient(180deg, #FFE066 0%, #FCC419 100%);
+      border-color: #E67700;
+      box-shadow: 0 1px 0 #E67700;
+      transform: translateY(2px);
+    }
+
+    .keycap.space-cap.is-active {
+      background: linear-gradient(180deg, #FF8787 0%, #FA5252 100%);
+      border-color: #C92A2A;
+      box-shadow: 0 1px 0 #C92A2A;
+    }
+
+    .keycap.space-cap.is-active .k-main,
+    .keycap.space-cap.is-active .k-sub { color: #FFF; }
+
+    body.mode-desktop .squish-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .stage-key-pill {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      background: rgba(43, 45, 66, 0.9);
+      color: #FFF;
+      border: 2px solid #FFD43B;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    body.mode-desktop .stage-key-pill.is-visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ======================================================
+     * CSS 03. 版型 B — 手機／平板版（直式舞台＋底部虛擬搖桿）
+     * ====================================================== */
+    body.mode-mobile .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 0;
+      background: #FFF9E6;
+    }
+
+    body.mode-mobile .stage-card {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      background: #FFF9E6;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.mode-mobile .control-sidebar {
+      position: relative;
+      z-index: 22;
+      flex-shrink: 0;
+      background: rgba(255, 251, 232, 0.98);
+      border-top: 2.5px solid #FFE066;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -8px 24px rgba(245, 159, 0, 0.14);
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom)) 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 44dvh;
+      overflow-y: auto;
+    }
+
+    body.mode-mobile .sidebar-brand { display: none; }
+
+    body.mode-mobile .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    body.mode-mobile .hud-pill { padding: 4px 9px; font-size: 11.5px; }
+
+    body.mode-mobile .device-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    body.mode-mobile .start-panel { display: flex; flex-direction: column; gap: 8px; }
+    body.mode-mobile .btn-primary { width: 100%; justify-content: center; padding: 12px 16px; font-size: 16px; }
+    body.mode-mobile .arcade-controls { flex-direction: column; gap: 8px; width: 100%; }
+
+    body.mode-mobile .mobile-joystick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 10px 2px 6px;
+      gap: 14px;
+    }
+
+    .joystick-wrap { display: flex; align-items: center; gap: 10px; }
+
+    .joystick-base {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #343A40 0%, #1F222E 75%, #12141C 100%);
+      border: 4px solid #FFD43B;
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55), 0 6px 14px rgba(245, 159, 0, 0.25);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 212, 59, 0.55);
+      pointer-events: none;
+    }
+
+    .joystick-dot.n { top: 10px; left: 50%; transform: translateX(-50%); }
+    .joystick-dot.s { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .joystick-dot.w { left: 10px; top: 50%; transform: translateY(-50%); }
+    .joystick-dot.e { right: 10px; top: 50%; transform: translateY(-50%); }
+
+    .joystick-shaft {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 10px;
+      width: 0px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #F8F9FA 0%, #ADB5BD 100%);
+      transform-origin: 0% 50%;
+      pointer-events: none;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #FFA8A8 0%, #FA5252 48%, #C92A2A 100%);
+      border: 3px solid #FFF5F5;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.08s ease-out;
+    }
+
+    .joystick-knob.is-dragging { transition: none; }
+
+    .joystick-readout {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5C3C00;
+      background: #FFF9DB;
+      border: 1.5px solid #FFE066;
+      border-radius: 10px;
+      padding: 4px 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    body.mode-mobile .grab-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 4px solid #FFF;
+      background: radial-gradient(circle at 30% 30%, #FF8787, #FA5252 65%, #C92A2A 100%);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 6px 0 #A61E4D, 0 10px 18px rgba(201, 42, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      touch-action: manipulation;
+    }
+
+    body.mode-mobile .grab-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #A61E4D; }
+    body.mode-mobile .align-meter-box { padding: 5px 10px; }
+    body.mode-mobile .align-title { display: none; }
+    body.mode-mobile .align-status { font-size: 12px; }
+
+    body.mode-mobile .squish-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    body.mode-mobile .squish-actions .btn-secondary { padding: 7px 8px; font-size: 12px; }
+
+    body.mode-mobile .toast-banner {
+      top: 48px;
+      font-size: 12px;
+      padding: 6px 12px;
+      line-height: 1.3;
+    }
+
+    /* ======================================================
+     * CSS 04. 共用舞台 HUD、按鈕與圖鑑按鈕
+     * ====================================================== */
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .camera-tag {
+      pointer-events: auto;
+      background: rgba(43, 45, 66, 0.9);
+      color: #FFD43B;
+      border: 1.5px solid #2B2D42;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+    }
+
+    .encyclopedia-btn {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #FFD43B 0%, #FCC419 100%);
+      color: #3B2F00;
+      border: 2.5px solid #FFFDF5;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(245, 159, 0, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .encyclopedia-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(245, 159, 0, 0.45); }
+    .encyclopedia-btn:active { transform: translateY(1px); }
+
+    .enc-badge {
+      background: #FF6B9D;
+      color: #FFF;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: #FFF9E6;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .toast-banner {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(43, 45, 66, 0.92);
+      color: #FFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast-banner.hidden { opacity: 0; transform: translate(-50%, -10px); }
+
+    .hud-pill {
+      background: #FFF;
+      border: 2px solid #FFD43B;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .hud-pill .badge-num {
+      background: #FF6B9D;
+      color: #fff;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .sheet-pill a { color: #1C7ED6; text-decoration: none; font-weight: 800; }
+
+    .toggle-preview-btn {
+      background: #FFF;
+      border: 1.5px solid #FCC419;
+      color: #5C3C00;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF6B9D 0%, #FF8787 100%);
+      color: #FFF;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #D6336C, 0 8px 16px rgba(214, 51, 108, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #D6336C; }
+    .btn-primary:disabled, .grab-btn:disabled { opacity: 0.55; filter: grayscale(0.5); cursor: not-allowed; }
+
+    .align-meter-box {
+      text-align: center;
+      background: #FFF;
+      border: 2px dashed #FCC419;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .align-title { font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-bottom: 3px; }
+    .align-status { font-size: 13px; font-weight: 800; color: #D9480F; }
+    .desktop-key-hint { text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 600; line-height: 1.45; }
+
+    .start-tip {
+      font-size: 12px;
+      color: #5C3C00;
+      background: #FFF9DB;
+      border: 1.5px solid #FFE066;
+      border-radius: 12px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .arcade-controls { display: none; }
+    .squish-controls { display: none; flex-direction: column; gap: 9px; width: 100%; }
+
+    .toy-title-card {
+      background: #FFF;
+      border: 2px solid #FFE066;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toy-title-icon { font-size: 26px; line-height: 1; }
+    .toy-title-text h3 { margin: 0; font-size: 15px; font-weight: 900; color: #2B2D42; }
+    .toy-title-text p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    .sound-stage-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #B45309;
+      background: #FFF4E6;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #FFC078;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .sound-stage-badge.dough-mode { color: #A61E4D; background: #FFF0F6; border-color: #FAA2C1; }
+    .sound-stage-badge.slime-mode { color: #0B7285; background: #E3FAFC; border-color: #66D9E8; }
+
+    .relief-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .relief-bar {
+      flex: 1;
+      height: 11px;
+      background: #E9ECEF;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #DEE2E6;
+    }
+
+    .relief-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FCC419, #FF922B, #FF6B9D);
+      transition: width 0.2s ease;
+    }
+
+    .btn-secondary {
+      background: #FFF;
+      color: var(--text-dark);
+      border: 2px solid #FCC419;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-secondary:hover { background: #FFF9DB; }
+    .btn-secondary.mint { border-color: #20C997; color: #087F5B; background: #E6FCF5; }
+    .btn-secondary.pink { border-color: #FF6B9D; color: #C2255C; background: #FFF0F6; }
+    .btn-secondary.blue { border-color: #339AF0; color: #1864AB; background: #E7F5FF; }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .keycap-color-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .color-dot-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid #FFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-dot-btn.active { transform: scale(1.18); border-color: #2B2D42; }
+
+    /* ======================================================
+     * CSS 05. 開盲盒揭曉視窗 & 圖鑑 Modal
+     * ====================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(25, 22, 38, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      background: #FFFDF5;
+      border: 4px solid #FFD43B;
+      border-radius: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.28s cubic-bezier(0.22, 1.35, 0.46, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.84) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #FFF3BF 0%, #FFE066 100%);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #FCC419;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #3B2F00;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close-btn {
+      background: #FFF;
+      border: 2px solid #E67700;
+      color: #5C3C00;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .enc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .enc-item {
+      background: #FFF;
+      border: 2.5px solid #FFE066;
+      border-radius: 18px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .enc-item.unlocked:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(245, 159, 0, 0.18);
+    }
+
+    .enc-item.locked {
+      background: #F8F9FA;
+      border-color: #DEE2E6;
+      opacity: 0.82;
+    }
+
+    .enc-icon {
+      font-size: 38px;
+      line-height: 1.1;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .enc-item.locked .enc-icon {
+      filter: brightness(0) opacity(0.25);
+    }
+
+    .enc-name { font-size: 13.5px; font-weight: 900; color: #2B2D42; }
+    .enc-count { font-size: 11px; font-weight: 700; color: #E67700; background: #FFF9DB; padding: 2px 8px; border-radius: 999px; }
+    .enc-locked-tip { font-size: 11px; color: #868E96; font-weight: 600; line-height: 1.3; }
+
+    .enc-play-btn {
+      width: 100%;
+      margin-top: 2px;
+      background: linear-gradient(135deg, #FF6B9D 0%, #FF8787 100%);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 開盲盒揭曉專用卡片 */
+    .reveal-card {
+      max-width: 390px;
+      text-align: center;
+      padding: 24px 20px;
+      align-items: center;
+      gap: 12px;
+      background: radial-gradient(circle at 50% 25%, #FFFDF5 0%, #FFF3BF 100%);
+    }
+
+    .reveal-badge-new {
+      background: linear-gradient(135deg, #FF6B9D 0%, #FA5252 100%);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 12px rgba(250, 82, 82, 0.35);
+      animation: bounceBadge 0.8s infinite alternate;
+    }
+
+    @keyframes bounceBadge {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    .reveal-box-stage {
+      width: 116px;
+      height: 116px;
+      border-radius: 28px;
+      background: #FFF;
+      border: 4px solid #FFE066;
+      box-shadow: 0 12px 24px rgba(245, 159, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 62px;
+      animation: spinReveal 0.55s cubic-bezier(0.22, 1.4, 0.4, 1);
+    }
+
+    @keyframes spinReveal {
+      0% { transform: scale(0.3) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(1.12) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .reveal-title { margin: 0; font-size: 22px; font-weight: 900; color: #2B2D42; }
+    .reveal-desc { margin: 0; font-size: 13px; color: #5C3C00; font-weight: 600; line-height: 1.45; }
+    .reveal-progress {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #D9480F;
+      background: #FFF9DB;
+      border: 1.5px solid #FCC419;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="mode-desktop">
+
+<div class="app-shell">
+  <!-- HTML 01. 3D 夾娃娃機／8款捏捏互動舞台 -->
+  <section class="stage-card">
+    <div class="stage-hud">
+      <div class="camera-tag" id="camera-label">🎥 機台總覽視角</div>
+      <button class="encyclopedia-btn" id="open-enc-btn" onclick="openEncyclopedia()">
+        📖 圖鑑 <span class="enc-badge" id="hud-enc-count">0/8</span>
+      </button>
+    </div>
+    <div class="toast-banner" id="toast-banner">歡迎來到脆皮捏捏盲盒機！投幣夾盲盒湊齊 8 款圖鑑吧！</div>
+    <div id="canvas-container"></div>
+    <div class="stage-key-pill" id="stage-key-pill">⌨️ 目前按下：未按鍵</div>
+  </section>
+
+  <!-- HTML 02. 操控面板（電腦：右欄；手機：底部） -->
+  <aside class="control-sidebar">
+    <div class="sidebar-brand">
+      <h1>🎁 脆皮捏捏盲盒夾娃娃機</h1>
+      <p>8 款神秘盲盒｜ASMR 音效 × 收集圖鑑</p>
+    </div>
+
+    <div class="device-bar">
+      <span id="device-badge">偵測裝置中...</span>
+      <button class="toggle-preview-btn" id="preview-toggle-btn" onclick="toggleLayoutPreview()">切換預覽</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="hud-pill">
+        <span>🎯 次數</span>
+        <span class="badge-num" id="attempt-counter">0</span>
+      </div>
+      <div class="hud-pill sheet-pill">
+        <span id="sync-status">🟢 準備就緒</span>
+        <a id="sheet-url" href="#" target="_blank" style="display:none;">紀錄 ↗</a>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- 階段 1：直接投幣開始 -->
+      <div class="start-panel" id="start-panel">
+        <div class="start-tip desktop-only">
+          💻 <strong>電腦版操作：</strong>點擊投幣啟動，用鍵盤 <b>↑ ↓ ← →</b> 或 <b>W A S D</b> 移動爪子，按 <b>空白鍵</b> 下爪夾盲盒！
+        </div>
+        <div class="start-tip mobile-only">
+          📱 <strong>手機版操作：</strong>投幣後拖曳左下紅球搖桿移動爪子，按右下紅鈕下爪夾盲盒！
+        </div>
+        <button class="btn-primary" id="insert-coin-btn" onclick="startCoinSequence()">
+          🪙 投幣夾盲盒
+        </button>
+        <button class="btn-secondary" onclick="openEncyclopedia()">
+          📖 查看已收集圖鑑（<span id="sidebar-enc-count">0/8</span>）
+        </button>
+      </div>
+
+      <!-- 階段 2：夾娃娃操控 -->
+      <div class="arcade-controls" id="arcade-controls">
+        <div class="align-meter-box">
+          <div class="align-title desktop-only">移動爪子對準喜歡的神秘盲盒</div>
+          <div class="align-status" id="align-status">請移動爪子瞄準盲盒中心！</div>
+        </div>
+
+        <div class="key-status-card desktop-only">
+          <div class="active-key-banner">
+            <span class="label">目前按下的按鍵</span>
+            <span class="value" id="pressed-key-display">（尚未按下按鍵）</span>
+          </div>
+          <div class="keycap-monitor" aria-hidden="true">
+            <div></div>
+            <div class="keycap" id="cap-up"><span class="k-main">↑ / W</span><span class="k-sub">往前</span></div>
+            <div></div>
+            <div class="keycap" id="cap-left"><span class="k-main">← / A</span><span class="k-sub">往左</span></div>
+            <div class="keycap" id="cap-down"><span class="k-main">↓ / S</span><span class="k-sub">往後</span></div>
+            <div class="keycap" id="cap-right"><span class="k-main">→ / D</span><span class="k-sub">往右</span></div>
+            <div class="keycap space-cap" id="cap-space"><span class="k-main">SPACE 空白鍵</span><span class="k-sub">下爪抓取</span></div>
+          </div>
+        </div>
+
+        <div class="mobile-joystick-row mobile-only">
+          <div class="joystick-wrap">
+            <div class="joystick-base" id="joystick-base" aria-label="拖曳操控搖桿">
+              <div class="joystick-dot n"></div>
+              <div class="joystick-dot s"></div>
+              <div class="joystick-dot w"></div>
+              <div class="joystick-dot e"></div>
+              <div class="joystick-shaft" id="joystick-shaft"></div>
+              <div class="joystick-knob" id="joystick-knob"></div>
+            </div>
+            <div class="joystick-readout" id="joystick-readout">待命</div>
+          </div>
+
+          <button class="grab-btn" id="grab-btn-mobile" onclick="triggerGrab()">
+            <span>下爪</span>
+            <span style="font-size:11px;font-weight:700;">GRAB</span>
+          </button>
+        </div>
+
+        <div class="desktop-key-hint desktop-only">
+          按下鍵盤 <b>↑ ↓ ← →</b> 或 <b>W A S D</b> 移動，按 <b>空白鍵</b> 下爪抓取
+        </div>
+      </div>
+
+      <!-- 階段 3：8 款捏捏專屬紓壓互動 -->
+      <div class="squish-controls" id="squish-controls">
+        <div class="toy-title-card">
+          <div class="toy-title-icon" id="squish-icon">🍫</div>
+          <div class="toy-title-text">
+            <h3 id="squish-name">巧克力脆皮</h3>
+            <p id="squish-subtitle">茶葉蛋裂紋 → 壓碎外殼 → 融合棕色膠感</p>
+          </div>
+        </div>
+
+        <div class="sound-stage-badge" id="sound-stage-badge">
+          🍫 階段：點擊壓出茶葉蛋裂紋（0/6）
+        </div>
+
+        <div class="relief-bar-wrap" id="progress-row">
+          <span id="progress-label">裂紋度</span>
+          <div class="relief-bar"><div class="relief-fill" id="progress-fill"></div></div>
+          <span id="progress-text">0%</span>
+        </div>
+
+        <!-- 專屬動態操作區 -->
+        <div class="squish-actions" id="squish-dynamic-actions"></div>
+
+        <div class="desktop-key-hint desktop-only" id="squish-hint-text">
+          滑鼠點擊或按住拖曳互動，空白處左右拖曳可旋轉角度
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- HTML 03. 開盲盒揭曉視窗 -->
+<div class="modal-backdrop" id="reveal-modal">
+  <div class="modal-card reveal-card">
+    <div class="reveal-badge-new" id="reveal-new-badge" style="display:none;">✨ NEW! 新品入手</div>
+    <div class="reveal-box-stage" id="reveal-icon">🎁</div>
+    <h2 class="reveal-title" id="reveal-name">恭喜獲得！</h2>
+    <p class="reveal-desc" id="reveal-desc">介紹文字</p>
+    <div class="reveal-progress" id="reveal-progress">圖鑑收集進度：1 / 8</div>
+    <button class="btn-primary" style="width:100%;justify-content:center;" onclick="confirmRevealAndPlay()">
+      🎮 開始玩！
+    </button>
+    <button class="btn-secondary" style="width:100%;" onclick="closeRevealAndReturn()">
+      🕹️ 先收進圖鑑，繼續抽盲盒
+    </button>
+  </div>
+</div>
+
+<!-- HTML 04. 收集圖鑑 Modal -->
+<div class="modal-backdrop" id="encyclopedia-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>📖 捏捏收集圖鑑 <span class="enc-badge" id="modal-enc-count">0/8</span></h2>
+      <button class="modal-close-btn" onclick="closeEncyclopedia()" aria-label="關閉圖鑑">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="enc-grid" id="enc-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * JS 01. 8 款全新捏捏設定檔與圖鑑持久化
+ * ============================================================ */
+const SQUISH_CATALOG = [
+  {
+    id: 'chocolate_bar',
+    name: '巧克力脆皮',
+    icon: '🍫',
+    boxColor: 0x6F4E37,
+    ribbonColor: 0xFFE066,
+    subtitle: '茶葉蛋裂紋 → 壓碎外殼 → 融合棕色膠感',
+    desc: '深棕色巧克力脆皮外層，壓下去會發出如壓碎蠟片的「咔嚓」聲，先產生茶葉蛋裂紋，碎開後白色奶油膠與碎片混合揉捏成棕色膠感！'
+  },
+  {
+    id: 'honey_toast',
+    name: '蜜糖奶油吐司',
+    icon: '🍞',
+    boxColor: 0xF59F00,
+    ribbonColor: 0xFFF3BF,
+    subtitle: '敲玻璃蜜糖 → 糖片破裂 → 揉捏 20 次融合',
+    desc: '外層裹著脆脆金黃蜜糖的厚片吐司，敲擊 4-5 下發出玻璃杯清脆聲響後破裂，露出棉柔吐司與鮮奶油，揉捏 20 次完全融合！'
+  },
+  {
+    id: 'ramune',
+    name: '彈珠汽水',
+    icon: '🥤',
+    boxColor: 0x4DABF7,
+    ribbonColor: 0xFFFFFF,
+    subtitle: '玻璃瓶身 → 倒出天藍色氣泡史萊姆',
+    desc: '經典藍色玻璃瓶身，開盒伴隨冰塊撞擊玻璃杯、風鈴與氣泡聲！倒出後成為天藍色氣泡史萊姆，戳一下發出清脆「啵！」聲。'
+  },
+  {
+    id: 'coca_cola',
+    name: '可口可樂',
+    icon: 'Cola',
+    emojiIcon: '🍾',
+    boxColor: 0xE03131,
+    ribbonColor: 0xFFFFFF,
+    subtitle: '曲線玻璃瓶 → 倒出焦糖色氣泡史萊姆',
+    desc: '經典紅色曲線玻璃瓶，開盒伴隨冰塊撞擊玻璃杯與氣泡聲！倒出後變成焦糖色氣泡史萊姆，戳了會發出嘴唇分開般的「啵！」聲。'
+  },
+  {
+    id: 'butter_crisp',
+    name: '奶油脆皮捏捏',
+    icon: '🧈',
+    boxColor: 0xFFE066,
+    ribbonColor: 0xFF922B,
+    subtitle: '黃色蠟殼裂紋 → 壓碎塑形 → 黃色膠感',
+    desc: '外層黃色蠟殼包裹白色奶油膠，按壓先讓茶葉蛋裂紋遍佈整個捏捏再全部壓碎，揉捏越久碎片越細，變成均勻黃色膠感！'
+  },
+  {
+    id: 'tanghulu',
+    name: '糖葫蘆（一串3顆）',
+    icon: '🍡',
+    boxColor: 0xFA5252,
+    ribbonColor: 0xFFD43B,
+    subtitle: '逐顆敲碎糖殼 → 抽出竹籤 → 3 顆融合',
+    desc: '一串 3 顆紅通通糖葫蘆，輕敲發出高頻清脆糖殼聲，每顆敲 3-4 下碎裂。全部敲碎後抽出竹籤，將 3 顆紅色輕黏土融合塑形！'
+  },
+  {
+    id: 'osmanthus_tangyuan',
+    name: '桂花酒釀小丸子',
+    icon: '🥣',
+    boxColor: 0xFCC419,
+    ribbonColor: 0xFFF9DB,
+    subtitle: '一袋 10 顆 → 慢慢壓扁與黏稠桂花釀',
+    desc: '透明軟包裝袋裝著可愛白色小丸子與黃棕色黏稠桂花釀，一顆一顆慢慢按壓壓扁，享受低沉柔軟又療癒的濕潤手感！'
+  },
+  {
+    id: 'keycap',
+    name: '按鍵（鍵帽）',
+    icon: '⌨️',
+    boxColor: 0xB197FC,
+    ribbonColor: 0xFFFFFF,
+    subtitle: '清脆機械聲 Click × 觸覺反饋震動',
+    desc: '馬卡龍色立體機械鍵帽，按下真實下沉回彈，發出超療癒的清脆「Click」鍵盤聲並伴隨震動回饋，還可以換色喔！'
+  }
+];
+
+// 確保可口可樂使用正確 emoji
+SQUISH_CATALOG[3].icon = '🍾';
+
+const STORAGE_KEY = 'squish_claw_encyclopedia_v2';
+let collectionData = {}; // { [id]: count }
+
+function loadCollection() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) collectionData = JSON.parse(raw) || {};
+  } catch (e) {
+    collectionData = {};
+  }
+  updateCollectionBadges();
+}
+
+function saveCollection() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectionData));
+  } catch (e) {}
+  updateCollectionBadges();
+}
+
+function unlockToy(toyId) {
+  const prev = collectionData[toyId] || 0;
+  collectionData[toyId] = prev + 1;
+  saveCollection();
+  return prev === 0; // 回傳是否為新品
+}
+
+function getUnlockedCount() {
+  return SQUISH_CATALOG.filter(t => (collectionData[t.id] || 0) > 0).length;
+}
+
+function updateCollectionBadges() {
+  const countStr = `${getUnlockedCount()}/${SQUISH_CATALOG.length}`;
+  const el1 = document.getElementById('hud-enc-count');
+  const el2 = document.getElementById('sidebar-enc-count');
+  const el3 = document.getElementById('modal-enc-count');
+  if (el1) el1.textContent = countStr;
+  if (el2) el2.textContent = countStr;
+  if (el3) el3.textContent = countStr;
+}
+
+function getVariantById(id) {
+  return SQUISH_CATALOG.find(item => item.id === id) || SQUISH_CATALOG[0];
+}
+
+/* ============================================================
+ * JS 02. 裝置偵測與雙版型切換
+ * ============================================================ */
+let detectedRealDevice = '電腦版';
+let currentLayoutMode = 'desktop';
+let isPreviewOverride = false;
+
+function detectPlayerDevice() {
+  const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const hasTouchPoints = (navigator.maxTouchPoints || 0) > 0;
+  const isSmallScreen = window.innerWidth <= 820;
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  return ((isCoarsePointer && hasTouchPoints) || isMobileUA || isSmallScreen) ? 'mobile' : 'desktop';
+}
+
+function applyLayoutMode(mode, manualToggle = false) {
+  currentLayoutMode = mode;
+  document.body.classList.toggle('mode-desktop', mode === 'desktop');
+  document.body.classList.toggle('mode-mobile', mode === 'mobile');
+
+  const badge = document.getElementById('device-badge');
+  const toggleBtn = document.getElementById('preview-toggle-btn');
+
+  if (mode === 'mobile') {
+    badge.textContent = manualToggle && detectedRealDevice === '電腦版' ? '📱 預覽手機版' : '📱 手機觸控搖桿介面';
+    toggleBtn.textContent = '看電腦版';
+  } else {
+    badge.textContent = manualToggle && detectedRealDevice === '手機／平板' ? '💻 預覽電腦版' : '💻 電腦鍵盤介面';
+    toggleBtn.textContent = '看手機版';
+  }
+
+  requestAnimationFrame(() => {
+    onWindowResize();
+    if (currentState !== STATE.COIN_CLOSEUP && currentState !== STATE.DROP_TOPDOWN && currentState !== STATE.DROP_UPWARD) {
+      applyCameraForState(currentState);
+    }
+  });
+}
+
+function toggleLayoutPreview() {
+  isPreviewOverride = true;
+  applyLayoutMode(currentLayoutMode === 'desktop' ? 'mobile' : 'desktop', true);
+}
+
+/* ============================================================
+ * JS 03. Web Audio API 全新 ASMR 音效庫
+ * ============================================================ */
+const SoundFX = {
+  ctx: null,
+  init() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {}
+  },
+  playCoin() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(987.77, now);
+    osc.frequency.setValueAtTime(1318.51, now + 0.09);
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.55);
+  },
+  playStep() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(145, now);
+    gain.gain.setValueAtTime(0.032, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.05);
+  },
+  playDropWhoosh() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.35);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.36);
+  },
+  playLandBounce() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.18);
+  },
+  playSlip() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.29);
+  },
+  playWin() {
+    this.init();
+    if (!this.ctx) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const now = this.ctx.currentTime + idx * 0.1;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.35);
+    });
+  },
+  // 1 & 5. 壓碎蠟片／巧克力脆皮聲
+  // 1a. 巧克力脆皮：薄巧克力外殼被捏碎（乾脆、薄脆、多段細裂）
+  playChocoShellCrack(isDrop = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const snapCount = isDrop ? 7 : 4;
+    for (let i = 0; i < snapCount; i++) {
+      const t = now + i * (0.016 + Math.random() * 0.018);
+      const dur = 0.022 + Math.random() * 0.018;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 3.8);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1900 + Math.random() * 2400, t);
+      bp.Q.value = 3.6;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime((isDrop ? 0.42 : 0.32) * (0.75 + Math.random() * 0.35), t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+
+      // 極薄巧克力折斷的清脆瞬間
+      if (i % 2 === 0) {
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1400 + Math.random() * 1100, t);
+        osc.frequency.exponentialRampToValueAtTime(420, t + 0.024);
+        og.gain.setValueAtTime(isDrop ? 0.14 : 0.1, t);
+        og.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+        osc.connect(og); og.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.03);
+      }
+    }
+  },
+  // 1b. 巧克力脆皮剝落後：類似捏史萊姆（濕潤黏彈＋微小氣泡啵聲）
+  playSlimeSquish() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // 濕潤擠壓滑頻
+    const dur = 0.18;
+    const bufLen = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.sin((i / bufLen) * Math.PI);
+      ch[i] = (Math.random() * 2 - 1) * env;
+    }
+    const nsrc = this.ctx.createBufferSource();
+    nsrc.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(320, now);
+    bp.frequency.exponentialRampToValueAtTime(980, now + dur * 0.65);
+    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
+    bp.Q.value = 5.2;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.28, now);
+    ng.gain.exponentialRampToValueAtTime(0.004, now + dur);
+    nsrc.connect(bp); bp.connect(ng); ng.connect(this.ctx.destination);
+    nsrc.start(now);
+
+    // 史萊姆小氣泡「咕啾／啵」聲
+    [0.03, 0.095, 0.135].forEach((off, idx) => {
+      const t = now + off;
+      const osc = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      osc.type = 'sine';
+      const base = 260 + idx * 110 + Math.random() * 90;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 2.2, t + 0.028);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.85, t + 0.06);
+      og.gain.setValueAtTime(0.001, t);
+      og.gain.linearRampToValueAtTime(0.16, t + 0.01);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.062);
+      osc.connect(og); og.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.068);
+    });
+  },
+  // 2a. 蜜糖奶油吐司：厚糖殼被壓裂（移除高頻微鳴，保留厚冰般的輕微低頻悶響）
+  playIceCrack(isDrop = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const shards = isDrop ? 7 : 4;
+    for (let i = 0; i < shards; i++) {
+      const t = now + i * (0.018 + Math.random() * 0.024);
+      const dur = 0.042 + Math.random() * 0.028;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 2.5);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(950 + Math.random() * 800, t);
+      bp.Q.value = 1.6;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime((isDrop ? 0.34 : 0.24) * (0.75 + Math.random() * 0.3), t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    }
+    // 保留壓裂厚冰／厚糖層的輕微低頻悶響
+    const thud = this.ctx.createOscillator();
+    const tg = this.ctx.createGain();
+    thud.type = 'triangle';
+    thud.frequency.setValueAtTime(190, now);
+    thud.frequency.exponentialRampToValueAtTime(62, now + 0.11);
+    tg.gain.setValueAtTime(isDrop ? 0.28 : 0.2, now);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    thud.connect(tg); tg.connect(this.ctx.destination);
+    thud.start(now); thud.stop(now + 0.13);
+  },
+  // 2b. 蜜糖奶油吐司剝落後：軟回彈、鬆軟空氣感
+  playSoftToastSquish() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const dur = 0.3;
+    const bufLen = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const p = i / bufLen;
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(p * Math.PI), 1.4);
+    }
+    const nsrc = this.ctx.createBufferSource();
+    nsrc.buffer = buf;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(520, now);
+    lp.frequency.linearRampToValueAtTime(840, now + dur * 0.45);
+    lp.frequency.linearRampToValueAtTime(340, now + dur);
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.003, now + dur);
+    nsrc.connect(lp); lp.connect(ng); ng.connect(this.ctx.destination);
+    nsrc.start(now);
+
+    // 柔和低音回彈
+    const body = this.ctx.createOscillator();
+    const bg = this.ctx.createGain();
+    body.type = 'sine';
+    body.frequency.setValueAtTime(108, now);
+    body.frequency.exponentialRampToValueAtTime(76, now + 0.14);
+    body.frequency.exponentialRampToValueAtTime(98, now + 0.27);
+    bg.gain.setValueAtTime(0.001, now);
+    bg.gain.linearRampToValueAtTime(0.11, now + 0.05);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    body.connect(bg); bg.connect(this.ctx.destination);
+    body.start(now); body.stop(now + 0.29);
+  },
+  // 5a. 奶油脆皮捏捏：蠟層／略帶清脆感的石灰塊被捏碎
+  playWaxChalkCrack(isDrop = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // 細密粉狀乾碎顆粒感（石灰塊）
+    const grainCount = isDrop ? 10 : 6;
+    for (let i = 0; i < grainCount; i++) {
+      const t = now + i * (0.011 + Math.random() * 0.015);
+      const dur = 0.025 + Math.random() * 0.02;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 2.2);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1200 + Math.random() * 2000, t);
+      bp.Q.value = 1.9;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime((isDrop ? 0.34 : 0.24) * (0.7 + Math.random() * 0.3), t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    }
+    // 疊加更清脆的蠟殼斷裂高音
+    [0, 0.032].forEach((off, idx) => {
+      const t = now + off;
+      const dur = 0.03;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 3.6);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(idx === 0 ? 3900 : 4800, t);
+      bp.Q.value = 3.2;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(isDrop ? 0.36 : 0.26, t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    });
+  },
+  // 5b. 奶油脆皮剝落後：類似吐司回彈捏捏的聲音（Q彈海綿氣感）
+  playToastReboundSquish() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const dur = 0.24;
+    const bufLen = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI);
+    }
+    const nsrc = this.ctx.createBufferSource();
+    nsrc.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(420, now);
+    bp.frequency.linearRampToValueAtTime(760, now + dur * 0.5);
+    bp.frequency.linearRampToValueAtTime(480, now + dur);
+    bp.Q.value = 2.0;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.24, now + 0.045);
+    ng.gain.exponentialRampToValueAtTime(0.003, now + dur);
+    nsrc.connect(bp); bp.connect(ng); ng.connect(this.ctx.destination);
+    nsrc.start(now);
+
+    const osc = this.ctx.createOscillator();
+    const og = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(88, now + 0.11);
+    osc.frequency.exponentialRampToValueAtTime(124, now + 0.22);
+    og.gain.setValueAtTime(0.001, now);
+    og.gain.linearRampToValueAtTime(0.14, now + 0.03);
+    og.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+    osc.connect(og); og.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.24);
+  },
+  // 6a. 糖葫蘆外殼：比蜜糖奶油吐司更脆一點的糖殼壓裂聲（純碎片噪音＋極輕低頻，無電子音）
+  playSugarIceCrack(isDrop = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const shards = isDrop ? 8 : 5;
+    for (let i = 0; i < shards; i++) {
+      const t = now + i * (0.014 + Math.random() * 0.02);
+      const dur = 0.028 + Math.random() * 0.022;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 3.2);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1650 + Math.random() * 1450, t);
+      bp.Q.value = 2.4;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime((isDrop ? 0.38 : 0.28) * (0.75 + Math.random() * 0.3), t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    }
+    // 比吐司更輕、更短的殼體震動悶響
+    const thud = this.ctx.createOscillator();
+    const tg = this.ctx.createGain();
+    thud.type = 'triangle';
+    thud.frequency.setValueAtTime(220, now);
+    thud.frequency.exponentialRampToValueAtTime(82, now + 0.07);
+    tg.gain.setValueAtTime(isDrop ? 0.16 : 0.11, now);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    thud.connect(tg); tg.connect(this.ctx.destination);
+    thud.start(now); thud.stop(now + 0.08);
+  },
+  // 6b. 糖葫蘆三顆混合後：扎實低沉的黏土揉捏聲
+  playClayKnead() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // 沉實的壓入悶響
+    const body = this.ctx.createOscillator();
+    const bg = this.ctx.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(98, now);
+    body.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+    bg.gain.setValueAtTime(0.001, now);
+    bg.gain.linearRampToValueAtTime(0.28, now + 0.025);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    body.connect(bg); bg.connect(this.ctx.destination);
+    body.start(now); body.stop(now + 0.17);
+
+    // 厚重黏土摩擦的霧面低中頻聲
+    const dur = 0.2;
+    const bufLen = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI);
+    }
+    const nsrc = this.ctx.createBufferSource();
+    nsrc.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(280, now);
+    bp.frequency.linearRampToValueAtTime(460, now + dur * 0.6);
+    bp.frequency.linearRampToValueAtTime(240, now + dur);
+    bp.Q.value = 1.4;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.24, now + 0.04);
+    ng.gain.exponentialRampToValueAtTime(0.004, now + dur);
+    nsrc.connect(bp); bp.connect(ng); ng.connect(this.ctx.destination);
+    nsrc.start(now);
+  },
+  // 保留向下相容介面
+  playWaxCrack(intensity = 1) { this.playWaxChalkCrack(intensity > 0.85); },
+  playGlassTap() { this.playSugarIceCrack(false); },
+  playSugarShatter() { this.playSugarIceCrack(true); },
+  playFoamKnead() { this.playToastReboundSquish(); },
+  // 3 & 4. 冰塊撞玻璃＋氣泡嘶嘶聲（彈珠汽水額外加風鈴）
+  playDrinkOpen(withChime = false) {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // 冰塊撞玻璃
+    [0, 0.12, 0.25].forEach((off, idx) => {
+      const t = now + off;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2200 + idx * 420, t);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.19);
+    });
+    // 風鈴聲（彈珠汽水限定）
+    if (withChime) {
+      [1760, 2349.32, 3135.96].forEach((freq, idx) => {
+        const t = now + 0.1 + idx * 0.09;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.86);
+      });
+    }
+    // 氣泡嘶嘶聲
+    const dur = 0.9;
+    const bufLen = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 3400;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.08, now);
+    ng.gain.exponentialRampToValueAtTime(0.002, now + dur);
+    src.connect(hp); hp.connect(ng); ng.connect(this.ctx.destination);
+    src.start(now);
+  },
+  // 3 & 4. 戳史萊姆「啵！」聲 (Lip pop)
+  playSlimePop() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    const base = 340 + Math.random() * 140;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 2.8, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.7, now + 0.09);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.32, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.1);
+  },
+  // 6. 抽竹籤滑動聲
+  playSkewerSlide() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.25);
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.29);
+  },
+  // 7. 桂花酒釀小丸子：悶一點的奶油脆皮碎裂感 ＋ 厚塑膠袋摩擦悶響
+  playTangyuanSquish() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // (a) 類似奶油脆皮的細密乾碎顆粒感，但頻率降得更低更悶（隔著袋子）
+    const grainCount = 6;
+    for (let i = 0; i < grainCount; i++) {
+      const t = now + i * (0.015 + Math.random() * 0.018);
+      const dur = 0.03 + Math.random() * 0.022;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 2.3);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(680 + Math.random() * 720, t);
+      bp.Q.value = 1.65;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.28 * (0.75 + Math.random() * 0.3), t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    }
+    // (b) 隔袋壓裂的低頻悶殼感
+    [0, 0.038].forEach((off, idx) => {
+      const t = now + off;
+      const dur = 0.042;
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < bufSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / bufSize, 3.0);
+      }
+      const nsrc = this.ctx.createBufferSource();
+      nsrc.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(idx === 0 ? 1550 : 1950, t);
+      bp.Q.value = 2.4;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.003, t + dur);
+      nsrc.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+      nsrc.start(t);
+    });
+    // (c) 厚塑膠夾鏈袋的擠壓摩擦聲（低中頻厚實塑膠感＋極短悶彈）
+    const pDur = 0.2;
+    const pBufLen = Math.floor(this.ctx.sampleRate * pDur);
+    const pBuf = this.ctx.createBuffer(1, pBufLen, this.ctx.sampleRate);
+    const pData = pBuf.getChannelData(0);
+    for (let i = 0; i < pBufLen; i++) {
+      const env = Math.sin((i / pBufLen) * Math.PI);
+      const crinkle = (i % 9 === 0) ? 1.55 : 0.72;
+      pData[i] = (Math.random() * 2 - 1) * env * crinkle;
+    }
+    const pSrc = this.ctx.createBufferSource();
+    pSrc.buffer = pBuf;
+    const pLp = this.ctx.createBiquadFilter();
+    pLp.type = 'lowpass';
+    pLp.frequency.setValueAtTime(1100, now);
+    pLp.frequency.linearRampToValueAtTime(620, now + pDur);
+    const pG = this.ctx.createGain();
+    pG.gain.setValueAtTime(0.16, now);
+    pG.gain.exponentialRampToValueAtTime(0.003, now + pDur);
+    pSrc.connect(pLp); pLp.connect(pG); pG.connect(this.ctx.destination);
+    pSrc.start(now);
+
+    const osc = this.ctx.createOscillator();
+    const og = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.14);
+    og.gain.setValueAtTime(0.18, now);
+    og.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(og); og.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.17);
+  },
+  // 8. 機械鍵盤清脆 Click / Thock 聲
+  playKeycapClick() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // 清脆高音 Click
+    const cOsc = this.ctx.createOscillator();
+    const cg = this.ctx.createGain();
+    cOsc.type = 'square';
+    cOsc.frequency.setValueAtTime(2200, now);
+    cOsc.frequency.exponentialRampToValueAtTime(680, now + 0.025);
+    cg.gain.setValueAtTime(0.24, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    cOsc.connect(cg); cg.connect(this.ctx.destination);
+    cOsc.start(now); cOsc.stop(now + 0.03);
+    // 紮實低音 Thock
+    const tOsc = this.ctx.createOscillator();
+    const tg = this.ctx.createGain();
+    tOsc.type = 'triangle';
+    tOsc.frequency.setValueAtTime(280, now + 0.008);
+    tOsc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
+    tg.gain.setValueAtTime(0.32, now + 0.008);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    tOsc.connect(tg); tg.connect(this.ctx.destination);
+    tOsc.start(now + 0.008); tOsc.stop(now + 0.075);
+    if (navigator.vibrate) {
+      try { navigator.vibrate(18); } catch (e) {}
+    }
+  }
+};
+
+/* ============================================================
+ * JS 04. 狀態機與全域變數
+ * ============================================================ */
+const STATE = {
+  TITLE: 'TITLE',
+  COIN_CLOSEUP: 'COIN_CLOSEUP',
+  PLAYING: 'PLAYING',
+  GRABBING: 'GRABBING',
+  DROP_TOPDOWN: 'DROP_TOPDOWN',
+  DROP_UPWARD: 'DROP_UPWARD',
+  SQUISH_MODE: 'SQUISH_MODE'
+};
+
+let currentState = STATE.TITLE;
+let attempts = 0;
+let moveInput = { x: 0, z: 0 };
+let clawPos = { x: 0.0, z: 0.0 };
+let clawVel = { x: 0, z: 0 };
+let clawSway = { x: 0, z: 0 };
+let clawY = 1.66;
+let clawOpenAngle = 0.52;
+let grabOutcome = 'MISS';
+let animTimer = 0;
+let stepSoundCooldown = 0;
+let dropBouncePlayed = false;
+let dropToyVy = 0;
+let dropRingPulse = 0;
+
+const activeKeys = new Set();
+let spaceFlashTimer = null;
+let showSpaceFlash = false;
+
+const TOY_REST_Y = 0.84;
+const DROP_CHUTE = { x: -0.52, z: 0.52 };
+const AIM_RADIUS = 0.24;
+
+let scene, camera, renderer;
+let machineGroup, clawRig, clawProngs = [], joyStickPivot, coinMesh, prizeFlapPivot, creditSprite, floorShadowMesh, holeGlowMat;
+let cabinetBoxes = [];
+let activeTargetBox = null;
+let pendingRevealId = 'chocolate_bar';
+let currentSquishId = 'chocolate_bar';
+
+let squishStudioGroup, activeToyGroup = null, studioTargetRotY = 0;
+let shardParticles = [];
+let interactState = {}; // 每款捏捏的專屬狀態
+
+let cameraTargetPos = null;
+let cameraTargetLook = null;
+let currentLookAt = null;
+let prevTime = performance.now();
+
+const container = document.getElementById('canvas-container');
+
+/* ============================================================
+ * JS 05. 相機控制與 Three.js 初始化
+ * ============================================================ */
+function getAspectScale(baseThreshold = 0.78, maxScale = 1.48) {
+  if (!camera) return 1;
+  const asp = Math.max(0.45, camera.aspect || 1);
+  return asp < baseThreshold ? Math.min(maxScale, baseThreshold / asp) : 1;
+}
+
+function setCameraView(pos, look, labelText, instant = false, fov = 42) {
+  if (!cameraTargetPos || !cameraTargetLook || !camera) return;
+  cameraTargetPos.set(...pos);
+  cameraTargetLook.set(...look);
+  if (labelText) document.getElementById('camera-label').textContent = labelText;
+  if (camera.fov !== fov) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+  if (instant) {
+    camera.position.copy(cameraTargetPos);
+    currentLookAt.copy(cameraTargetLook);
+    camera.lookAt(currentLookAt);
+  }
+}
+
+function applyCameraForState(state) {
+  const sMachine = getAspectScale(0.76, 1.45);
+  const sSquish = getAspectScale(0.80, 1.50);
+  if (state === STATE.TITLE) {
+    setCameraView([0, 1.38, 4.75 * sMachine], [0, 1.15, 0], '🎥 機台總覽視角', false, 42);
+  } else if (state === STATE.PLAYING || state === STATE.GRABBING) {
+    setCameraView([0, 1.62, 3.85 * sMachine], [0, 1.28, 0.02], '🎥 玩家操作視角', false, 42);
+  } else if (state === STATE.SQUISH_MODE) {
+    const v = getVariantById(currentSquishId);
+    setCameraView([0, 0.12, 3.75 * sSquish], [0, 0, 0], `🎥 捏捏特寫：${v.name}`, false, 42);
+  }
+}
+
+function createCanvasTexture(drawFn, width = 256, height = 256) {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, width, height);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function initThree() {
+  if (typeof THREE === 'undefined') {
+    showToast('⚠️ 3D 引擎載入失敗，請確認網路連線');
+    return;
+  }
+  try {
+    cameraTargetPos = new THREE.Vector3(0, 1.38, 4.75);
+    cameraTargetLook = new THREE.Vector3(0, 1.15, 0);
+    currentLookAt = new THREE.Vector3(0, 1.15, 0);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xFFF9E6);
+
+    const w = Math.max(260, container.clientWidth);
+    const h = Math.max(300, container.clientHeight);
+    camera = new THREE.PerspectiveCamera(42, w / h, 0.05, 50);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
+    renderer.setClearColor(0xFFF9E6, 1);
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, currentLayoutMode === 'mobile' ? 1.5 : 2.0));
+
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xFFE8A3, 1.1));
+    const dirLight = new THREE.DirectionalLight(0xFFFDF5, 0.96);
+    dirLight.position.set(3.5, 6, 4.5);
+    scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0xFFD6E7, 0.45);
+    rimLight.position.set(-3, 3, -3);
+    scene.add(rimLight);
+
+    buildClawMachine();
+    squishStudioGroup = new THREE.Group();
+    squishStudioGroup.visible = false;
+    scene.add(squishStudioGroup);
+
+    applyCameraForState(STATE.TITLE);
+    camera.position.copy(cameraTargetPos);
+    camera.lookAt(cameraTargetLook);
+
+    window.addEventListener('resize', () => {
+      if (!isPreviewOverride) {
+        const autoMode = detectPlayerDevice();
+        if (autoMode !== currentLayoutMode) {
+          applyLayoutMode(autoMode, false);
+          return;
+        }
+      }
+      onWindowResize();
+      if (currentState !== STATE.COIN_CLOSEUP && currentState !== STATE.DROP_TOPDOWN && currentState !== STATE.DROP_UPWARD) {
+        applyCameraForState(currentState);
+      }
+    });
+
+    setupPointerInteractions();
+    setupKeyboardInteractions();
+    setupMobileJoystick();
+
+    requestAnimationFrame(animate);
+  } catch (err) {
+    console.error('3D Init Error:', err);
+    showToast('⚠️ 畫面初始化異常：' + err.message);
+  }
+}
+
+function onWindowResize() {
+  if (!renderer || !camera) return;
+  const w = Math.max(260, container.clientWidth);
+  const h = Math.max(300, container.clientHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+
+/* ============================================================
+ * JS 06. 黃色夾娃娃機＋8 個神秘盲盒 3D 建模
+ * ============================================================ */
+function createBlindBoxMesh(toyInfo) {
+  const group = new THREE.Group();
+  const boxTex = createCanvasTexture((ctx, w, h) => {
+    const hexStr = '#' + toyInfo.boxColor.toString(16).padStart(6, '0');
+    ctx.fillStyle = hexStr;
+    ctx.fillRect(0, 0, w, h);
+    // 緞帶
+    ctx.fillStyle = '#' + toyInfo.ribbonColor.toString(16).padStart(6, '0');
+    ctx.fillRect(w * 0.42, 0, w * 0.16, h);
+    ctx.fillRect(0, h * 0.42, w, h * 0.16);
+    // 問號貼紙
+    ctx.fillStyle = '#FFFDF5';
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#3B2F00';
+    ctx.stroke();
+    ctx.fillStyle = '#FF6B9D';
+    ctx.font = '900 54px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', w / 2, h / 2 + 3);
+  }, 192, 192);
+
+  const boxMat = new THREE.MeshStandardMaterial({ map: boxTex, roughness: 0.32 });
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.27, 0.27), boxMat);
+  group.add(cube);
+
+  // 頂部蝴蝶結小球
+  const bowMat = new THREE.MeshStandardMaterial({ color: toyInfo.ribbonColor, roughness: 0.28 });
+  const bow1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), bowMat);
+  bow1.position.set(-0.04, 0.155, 0);
+  const bow2 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), bowMat);
+  bow2.position.set(0.04, 0.155, 0);
+  group.add(bow1, bow2);
+  return group;
+}
+
+function buildClawMachine() {
+  machineGroup = new THREE.Group();
+  scene.add(machineGroup);
+
+  const yellowMat = new THREE.MeshStandardMaterial({ color: 0xFFD43B, roughness: 0.35, metalness: 0.05 });
+  const yellowTrimMat = new THREE.MeshStandardMaterial({ color: 0xFCC419, roughness: 0.3 });
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x343A40, roughness: 0.4, metalness: 0.55 });
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xDEE2E6, roughness: 0.25, metalness: 0.8 });
+  const glassMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.11, depthWrite: false });
+
+  // 下半機身（中空滑道）
+  const lowerBack = new THREE.Mesh(new THREE.BoxGeometry(1.90, 1.165, 1.135), yellowMat);
+  lowerBack.position.set(0, 0.0075, -0.3075);
+  machineGroup.add(lowerBack);
+
+  const lowerRight = new THREE.Mesh(new THREE.BoxGeometry(1.20, 1.165, 0.615), yellowMat);
+  lowerRight.position.set(0.35, 0.0075, 0.5675);
+  machineGroup.add(lowerRight);
+
+  const lowerLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.165, 0.615), yellowMat);
+  lowerLeftWall.position.set(-0.87, 0.0075, 0.5675);
+  machineGroup.add(lowerLeftWall);
+
+  const lowerChuteBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.115, 0.615), yellowMat);
+  lowerChuteBase.position.set(-0.52, -0.5175, 0.5675);
+  machineGroup.add(lowerChuteBase);
+
+  const lowerFrontLintel = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.33, 0.04), yellowMat);
+  lowerFrontLintel.position.set(-0.52, 0.425, 0.855);
+  machineGroup.add(lowerFrontLintel);
+
+  const chuteWallTex = createCanvasTexture((ctx, w, h) => {
+    ctx.fillStyle = '#332C5E';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255, 224, 102, 0.22)';
+    for (let y = 0; y < h; y += 36) ctx.fillRect(0, y, w, 14);
+  }, 128, 256);
+  const chuteWallMat = new THREE.MeshBasicMaterial({ map: chuteWallTex, side: THREE.DoubleSide });
+
+  const chuteBackPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.535, 1.05), chuteWallMat);
+  chuteBackPanel.position.set(-0.52, 0.065, 0.265);
+  const chuteLeftPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 1.05), chuteWallMat);
+  chuteLeftPanel.rotation.y = Math.PI / 2;
+  chuteLeftPanel.position.set(-0.785, 0.065, 0.565);
+  const chuteRightPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 1.05), chuteWallMat);
+  chuteRightPanel.rotation.y = -Math.PI / 2;
+  chuteRightPanel.position.set(-0.255, 0.065, 0.565);
+  machineGroup.add(chuteBackPanel, chuteLeftPanel, chuteRightPanel);
+
+  const chutePad = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.03, 0.58), new THREE.MeshStandardMaterial({ color: 0xFFE066, roughness: 0.65 }));
+  chutePad.position.set(-0.52, -0.445, 0.565);
+  machineGroup.add(chutePad);
+
+  const chuteLight = new THREE.PointLight(0xFFF9DB, 1.65, 2.5);
+  chuteLight.position.set(-0.52, 0.14, 0.56);
+  machineGroup.add(chuteLight);
+
+  // PRIZE 擋板
+  const prizeFlapTex = createCanvasTexture((ctx, w, h) => {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#FFD43B';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(7, 7, w - 14, h - 14);
+    ctx.fillStyle = '#FFE066';
+    ctx.font = '900 54px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PRIZE', w / 2, h - 54);
+  }, 240, 300);
+
+  prizeFlapPivot = new THREE.Group();
+  prizeFlapPivot.position.set(-0.52, 0.255, 0.878);
+  machineGroup.add(prizeFlapPivot);
+  const prizeFlapMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.69), new THREE.MeshBasicMaterial({ map: prizeFlapTex, transparent: true, side: THREE.DoubleSide }));
+  prizeFlapMesh.position.set(0, -0.345, 0);
+  prizeFlapPivot.add(prizeFlapMesh);
+
+  // 操控台與紅球搖桿
+  const controlDeck = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.18, 0.42), yellowMat);
+  controlDeck.position.set(0, 0.50, 0.96);
+  controlDeck.rotation.x = 0.14;
+  machineGroup.add(controlDeck);
+
+  const joyBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.03, 18), darkMetalMat);
+  joyBase.position.set(-0.45, 0.60, 0.96);
+  machineGroup.add(joyBase);
+
+  joyStickPivot = new THREE.Group();
+  joyStickPivot.position.set(-0.45, 0.60, 0.96);
+  machineGroup.add(joyStickPivot);
+  const joyStickShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.15, 10), silverMat);
+  joyStickShaft.position.y = 0.075;
+  joyStickPivot.add(joyStickShaft);
+  const joyBall = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), new THREE.MeshStandardMaterial({ color: 0xFA5252, roughness: 0.2 }));
+  joyBall.position.y = 0.16;
+  joyStickPivot.add(joyBall);
+
+  const updateCreditTexture = (numStr) => createCanvasTexture((ctx, w, h) => {
+    ctx.fillStyle = '#1A1B1E';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#495057';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, w - 6, h - 6);
+    ctx.fillStyle = '#FF6B6B';
+    ctx.font = 'bold 54px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(numStr, w / 2, 62);
+    ctx.fillStyle = '#FFD43B';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('CREDIT', w / 2, 95);
+  }, 180, 110);
+
+  creditSprite = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.14), new THREE.MeshBasicMaterial({ map: updateCreditTexture('00') }));
+  creditSprite.userData.update = (val) => {
+    if (creditSprite.material.map) creditSprite.material.map.dispose();
+    creditSprite.material.map = updateCreditTexture(String(val).padStart(2, '0'));
+    creditSprite.material.needsUpdate = true;
+  };
+  creditSprite.position.set(0.32, 0.60, 0.96);
+  creditSprite.rotation.x = 0.14;
+  machineGroup.add(creditSprite);
+
+  const coinSlotPlate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.22), silverMat);
+  coinSlotPlate.position.set(0.58, 0.60, 0.96);
+  coinSlotPlate.rotation.x = 0.14;
+  machineGroup.add(coinSlotPlate);
+
+  coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.016, 22), new THREE.MeshStandardMaterial({ color: 0xFFD43B, metalness: 0.7, roughness: 0.2 }));
+  coinMesh.rotation.z = Math.PI / 2;
+  coinMesh.visible = false;
+  machineGroup.add(coinMesh);
+
+  // 展示櫃地板
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x3D348B, roughness: 0.45 });
+  const floorBack = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.12, 1.07), floorMat);
+  floorBack.position.set(0, 0.65, -0.275);
+  const floorRight = new THREE.Mesh(new THREE.BoxGeometry(1.13, 0.12, 0.55), floorMat);
+  floorRight.position.set(0.315, 0.65, 0.535);
+  const floorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.55), floorMat);
+  floorLeft.position.set(-0.835, 0.65, 0.535);
+  const floorFrontLip = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.03), floorMat);
+  floorFrontLip.position.set(-0.52, 0.65, 0.795);
+  machineGroup.add(floorBack, floorRight, floorLeft, floorFrontLip);
+
+  holeGlowMat = new THREE.MeshBasicMaterial({ color: 0xFFE066 });
+  const rimThick = 0.025;
+  const rimBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.03, rimThick), holeGlowMat);
+  rimBack.position.set(-0.52, 0.715, 0.255);
+  const rimFront = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.03, rimThick), holeGlowMat);
+  rimFront.position.set(-0.52, 0.715, 0.785);
+  const rimLeft = new THREE.Mesh(new THREE.BoxGeometry(rimThick, 0.03, 0.55), holeGlowMat);
+  rimLeft.position.set(-0.795, 0.715, 0.52);
+  const rimRight = new THREE.Mesh(new THREE.BoxGeometry(rimThick, 0.03, 0.55), holeGlowMat);
+  rimRight.position.set(-0.245, 0.715, 0.52);
+  machineGroup.add(rimBack, rimFront, rimLeft, rimRight);
+
+  const starBackTex = createCanvasTexture((ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#1E1B3A');
+    grad.addColorStop(1, '#3D348B');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 55; i++) {
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 224, 102, 0.8)' : 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
+    }
+  }, 360, 360);
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.6), new THREE.MeshBasicMaterial({ map: starBackTex }));
+  backWall.position.set(0, 1.42, -0.8);
+  machineGroup.add(backWall);
+
+  const cabinetSpotLight = new THREE.PointLight(0xFFFDF5, 1.35, 3.6);
+  cabinetSpotLight.position.set(0, 1.92, 0.25);
+  machineGroup.add(cabinetSpotLight);
+
+  [[-0.88, 1.42, 0.81], [0.88, 1.42, 0.81], [-0.88, 1.42, -0.81], [0.88, 1.42, -0.81]].forEach(([px, py, pz]) => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.62, 0.11), yellowMat);
+    pillar.position.set(px, py, pz);
+    machineGroup.add(pillar);
+  });
+
+  const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 1.56), glassMat);
+  frontGlass.position.set(0, 1.42, 0.8);
+  const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 1.56), glassMat);
+  leftGlass.rotation.y = Math.PI / 2; leftGlass.position.set(-0.87, 1.42, 0);
+  const rightGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 1.56), glassMat);
+  rightGlass.rotation.y = Math.PI / 2; rightGlass.position.set(0.87, 1.42, 0);
+  machineGroup.add(frontGlass, leftGlass, rightGlass);
+
+  const topRoof = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 1.78), yellowMat);
+  topRoof.position.set(0, 2.32, 0);
+  machineGroup.add(topRoof);
+
+  const marqueeTex = createCanvasTexture((ctx, w, h) => {
+    ctx.fillStyle = '#FFD43B';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#FF6B9D';
+    ctx.lineWidth = 18;
+    ctx.strokeRect(14, 14, w - 28, h - 28);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 54px sans-serif';
+    ctx.fillStyle = '#3B2F00';
+    ctx.fillText('BLIND BOX', w / 2, 74);
+    ctx.fillStyle = '#E03131';
+    ctx.fillText('SQUISHY', w / 2, 140);
+  }, 512, 210);
+  const marqueeBox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.56, 0.56, 0.14),
+    [yellowTrimMat, yellowTrimMat, yellowTrimMat, yellowTrimMat, new THREE.MeshBasicMaterial({ map: marqueeTex }), yellowTrimMat]
+  );
+  marqueeBox.position.set(0, 2.58, 0.68);
+  machineGroup.add(marqueeBox);
+
+  // 爪子
+  clawRig = new THREE.Group();
+  clawRig.position.set(clawPos.x, clawY, clawPos.z);
+  machineGroup.add(clawRig);
+  const trolleyBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.24), silverMat);
+  trolleyBox.position.y = 0.36;
+  const cableMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 8), darkMetalMat);
+  cableMesh.position.y = 0.16;
+  const clawHub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.08, 14), silverMat);
+  clawHub.position.y = -0.05;
+  clawRig.add(trolleyBox, cableMesh, clawHub);
+
+  clawProngs = [];
+  for (let i = 0; i < 3; i++) {
+    const pivot = new THREE.Group();
+    pivot.rotation.y = (i * Math.PI * 2) / 3;
+    pivot.position.y = -0.07;
+    const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.18, 0.024), silverMat);
+    upperArm.position.set(0.06, -0.07, 0);
+    upperArm.rotation.z = 0.42;
+    const lowerTip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.02), silverMat);
+    lowerTip.position.set(0.09, -0.2, 0);
+    lowerTip.rotation.z = -0.35;
+    pivot.add(upperArm, lowerTip);
+    clawRig.add(pivot);
+    clawProngs.push(pivot);
+  }
+
+  floorShadowMesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.04, 0.11, 24),
+    new THREE.MeshBasicMaterial({ color: 0xFFE066, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+  );
+  floorShadowMesh.rotation.x = -Math.PI / 2;
+  floorShadowMesh.position.set(clawPos.x, 0.715, clawPos.z);
+  machineGroup.add(floorShadowMesh);
+
+  // 放置 8 個神秘盲盒
+  const boxSlots = [
+    { x: -0.52, z: -0.45 }, { x: -0.14, z: -0.48 }, { x: 0.24, z: -0.45 }, { x: 0.58, z: -0.32 },
+    { x: -0.40, z: -0.06 }, { x: 0.00, z: -0.05 }, { x: 0.42, z: 0.02 }, { x: 0.18, z: 0.36 }
+  ];
+  cabinetBoxes = [];
+  SQUISH_CATALOG.forEach((toyInfo, idx) => {
+    const slot = boxSlots[idx];
+    const boxMesh = createBlindBoxMesh(toyInfo);
+    boxMesh.position.set(slot.x, TOY_REST_Y, slot.z);
+    boxMesh.rotation.y = (Math.random() - 0.5) * 0.5;
+    boxMesh.userData = { toyId: toyInfo.id, homePos: new THREE.Vector3(slot.x, TOY_REST_Y, slot.z) };
+    machineGroup.add(boxMesh);
+    cabinetBoxes.push(boxMesh);
+  });
+}
+
+/* ============================================================
+ * JS 07. 8 款捏捏專屬 3D 模型建立與互動邏輯
+ * （升級版：點擊處小範圍 Voronoi 不規則蠟殼碎裂 → 二次點擊掉落大小不一碎片）
+ * ============================================================ */
+function clearStudio() {
+  if (activeToyGroup) {
+    squishStudioGroup.remove(activeToyGroup);
+    activeToyGroup = null;
+  }
+  shardParticles.forEach(p => squishStudioGroup.remove(p));
+  shardParticles = [];
+  studioTargetRotY = 0;
+  squishStudioGroup.rotation.set(0, 0, 0);
+}
+
+function setProgressUI(label, pct, textOverride) {
+  const row = document.getElementById('progress-row');
+  row.style.display = 'flex';
+  document.getElementById('progress-label').textContent = label;
+  document.getElementById('progress-fill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  document.getElementById('progress-text').textContent = textOverride !== undefined ? textOverride : `${Math.round(pct)}%`;
+}
+
+function setBadgeUI(text, modeClass = '') {
+  const b = document.getElementById('sound-stage-badge');
+  b.textContent = text;
+  b.className = 'sound-stage-badge ' + modeClass;
+}
+
+function spawnFlakes(colorHex, count = 6, originLocal = null) {
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 });
+  for (let i = 0; i < count; i++) {
+    const s = 0.032 + Math.random() * 0.055;
+    const geo = new THREE.BoxGeometry(s, s * (0.28 + Math.random() * 0.35), s * (0.7 + Math.random() * 0.6));
+    const m = new THREE.Mesh(geo, mat);
+    if (originLocal) {
+      m.position.copy(originLocal).add(new THREE.Vector3(
+        (Math.random() - 0.5) * 0.22,
+        (Math.random() - 0.5) * 0.22,
+        (Math.random() - 0.5) * 0.22
+      ));
+    } else {
+      m.position.set((Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6, 0.45);
+    }
+    const dir = originLocal ? originLocal.clone().normalize() : new THREE.Vector3(0, 0.4, 1);
+    m.userData = {
+      vel: new THREE.Vector3(
+        dir.x * (0.8 + Math.random() * 1.1) + (Math.random() - 0.5) * 1.4,
+        dir.y * (0.5 + Math.random() * 0.9) + 0.65 + Math.random() * 0.9,
+        dir.z * (0.8 + Math.random() * 1.1) + (Math.random() - 0.5) * 1.2
+      ),
+      rotVel: new THREE.Vector3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 8),
+      life: 1.0
+    };
+    squishStudioGroup.add(m);
+    shardParticles.push(m);
+  }
+}
+
+/* ---------- 輕量 Voronoi 不規則多邊形切割工具 ---------- */
+function clipPolyHalfPlane(poly, a, b, c) {
+  const out = [];
+  const inside = p => a * p.u + b * p.v + c <= 0;
+  for (let i = 0; i < poly.length; i++) {
+    const cur = poly[i];
+    const prev = poly[(i + poly.length - 1) % poly.length];
+    const curIn = inside(cur);
+    const prevIn = inside(prev);
+    if (curIn !== prevIn) {
+      const d1 = a * prev.u + b * prev.v + c;
+      const d2 = a * cur.u + b * cur.v + c;
+      const t = d1 / (d1 - d2 || 1e-6);
+      out.push({ u: prev.u + (cur.u - prev.u) * t, v: prev.v + (cur.v - prev.v) * t });
+    }
+    if (curIn) out.push(cur);
+  }
+  return out;
+}
+
+function generateVoronoiCells(count, jitter = 0.42) {
+  const seeds = [];
+  const grid = Math.ceil(Math.sqrt(count));
+  for (let i = 0; i < count; i++) {
+    const gx = i % grid;
+    const gy = Math.floor(i / grid);
+    const su = Math.min(0.93, Math.max(0.07, (gx + 0.5) / grid + (Math.random() - 0.5) * jitter));
+    const sv = Math.min(0.93, Math.max(0.07, (gy + 0.5) / grid + (Math.random() - 0.5) * jitter));
+    seeds.push({ u: su, v: sv });
+  }
+  const cells = [];
+  for (let i = 0; i < seeds.length; i++) {
+    let poly = [{ u: 0, v: 0 }, { u: 1, v: 0 }, { u: 1, v: 1 }, { u: 0, v: 1 }];
+    for (let j = 0; j < seeds.length; j++) {
+      if (i === j) continue;
+      const s1 = seeds[i], s2 = seeds[j];
+      const a = s2.u - s1.u;
+      const b = s2.v - s1.v;
+      const midU = (s1.u + s2.u) * 0.5;
+      const midV = (s1.v + s2.v) * 0.5;
+      poly = clipPolyHalfPlane(poly, a, b, -(a * midU + b * midV));
+      if (poly.length < 3) break;
+    }
+    if (poly.length >= 3) cells.push(poly);
+  }
+  return cells;
+}
+
+function mapBoxFacePoint(faceName, u, v, sx, sy, sz) {
+  const x = (u - 0.5) * sx;
+  const y = (v - 0.5) * sy;
+  const z = (u - 0.5) * sz;
+  switch (faceName) {
+    case 'front':  return { pos: new THREE.Vector3(x, y, sz * 0.5), normal: new THREE.Vector3(0, 0, 1) };
+    case 'back':   return { pos: new THREE.Vector3(-x, y, -sz * 0.5), normal: new THREE.Vector3(0, 0, -1) };
+    case 'right':  return { pos: new THREE.Vector3(sx * 0.5, y, -z), normal: new THREE.Vector3(1, 0, 0) };
+    case 'left':   return { pos: new THREE.Vector3(-sx * 0.5, y, z), normal: new THREE.Vector3(-1, 0, 0) };
+    case 'top':    return { pos: new THREE.Vector3(x, sy * 0.5, -(v - 0.5) * sz), normal: new THREE.Vector3(0, 1, 0) };
+    case 'bottom': return { pos: new THREE.Vector3(x, -sy * 0.5, (v - 0.5) * sz), normal: new THREE.Vector3(0, -1, 0) };
+  }
+}
+
+function createSolidVoronoiShardMesh(outerPts, normal, thickness, outerMat, innerMat, crackLineMat, isSphere = false, outerUvs = null) {
+  let center = new THREE.Vector3();
+  outerPts.forEach(p => center.add(p));
+  center.divideScalar(outerPts.length);
+
+  // 未點擊前完全貼合無縫（shrink = 1.0），點擊碎裂後才透過 scale 縮小拉開裂縫
+  const outerExact = outerPts.map(p => p.clone());
+  const innerExact = outerExact.map(p => p.clone().addScaledVector(normal, -thickness));
+  const innerCenter = center.clone().addScaledVector(normal, -thickness);
+
+  const positions = [];
+  const uvs = [];
+  const normals = [];
+  const outerIndices = [];
+  const innerIndices = [];
+
+  const pushV = (p, u, v, n) => {
+    positions.push(p.x - center.x, p.y - center.y, p.z - center.z);
+    uvs.push(u, v);
+    normals.push(n.x, n.y, n.z);
+    return (positions.length / 3) - 1;
+  };
+
+  const getSmoothNormal = (p) => isSphere ? p.clone().normalize() : normal.clone();
+
+  // 外層（使用統一平滑法線，確保未碎裂前完全看不到接縫；若有傳入 outerUvs 則貼齊整面貼紙座標）
+  let centerU = 0.5, centerV = 0.5;
+  if (outerUvs && outerUvs.length === outerExact.length) {
+    centerU = outerUvs.reduce((s, uv) => s + uv.u, 0) / outerUvs.length;
+    centerV = outerUvs.reduce((s, uv) => s + uv.v, 0) / outerUvs.length;
+  }
+  const oc = pushV(center, centerU, centerV, getSmoothNormal(center));
+  const oRing = outerExact.map((p, idx) => {
+    if (outerUvs && outerUvs[idx]) {
+      return pushV(p, outerUvs[idx].u, outerUvs[idx].v, getSmoothNormal(p));
+    }
+    const a = (idx / outerExact.length) * Math.PI * 2;
+    return pushV(p, 0.5 + Math.cos(a) * 0.45, 0.5 + Math.sin(a) * 0.45, getSmoothNormal(p));
+  });
+  for (let i = 0; i < oRing.length; i++) {
+    const nxt = (i + 1) % oRing.length;
+    outerIndices.push(oc, oRing[i], oRing[nxt]);
+  }
+
+  // 內層
+  const invNormal = normal.clone().negate();
+  const ic = pushV(innerCenter, 0.5, 0.5, invNormal);
+  const iRing = innerExact.map((p, idx) => {
+    const a = (idx / innerExact.length) * Math.PI * 2;
+    return pushV(p, 0.5 + Math.cos(a) * 0.45, 0.5 + Math.sin(a) * 0.45, invNormal);
+  });
+  for (let i = 0; i < iRing.length; i++) {
+    const nxt = (i + 1) % iRing.length;
+    innerIndices.push(ic, iRing[nxt], iRing[i]);
+  }
+
+  // 側邊厚度牆（獨立頂點避免影響外層平滑法線）
+  for (let i = 0; i < outerExact.length; i++) {
+    const nxt = (i + 1) % outerExact.length;
+    const edgeA = outerExact[i], edgeB = outerExact[nxt];
+    const sideDir = new THREE.Vector3().subVectors(edgeB, edgeA);
+    const sideNormal = new THREE.Vector3().crossVectors(normal, sideDir).normalize();
+    const oa = pushV(edgeA, 0, 0, sideNormal);
+    const ob = pushV(edgeB, 1, 0, sideNormal);
+    const ib = pushV(innerExact[nxt], 1, 1, sideNormal);
+    const ia = pushV(innerExact[i], 0, 1, sideNormal);
+    innerIndices.push(oa, ia, ib, oa, ib, ob);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setIndex(outerIndices.concat(innerIndices));
+  geo.clearGroups();
+  geo.addGroup(0, outerIndices.length, 0);
+  geo.addGroup(outerIndices.length, innerIndices.length, 1);
+
+  const group = new THREE.Group();
+  group.position.copy(center);
+
+  const mesh = new THREE.Mesh(geo, [outerMat, innerMat]);
+  group.add(mesh);
+
+  // 明顯蠟殼裂紋邊框（未碎裂時完全隱藏，點擊碎裂後才顯示）
+  const linePts = outerExact.map(p => p.clone().sub(center).multiplyScalar(0.985).addScaledVector(normal, 0.008));
+  linePts.push(linePts[0].clone());
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+  const crackBorder = new THREE.Line(lineGeo, crackLineMat);
+  crackBorder.visible = false;
+  group.add(crackBorder);
+
+  return { group, mesh, crackBorder, restPos: center.clone() };
+}
+
+function buildBoxShellPatches(sx, sy, sz, thickness, outerMat, innerMat, crackLineMat, frontOuterMat = null) {
+  const patches = [];
+  const faces = [
+    { name: 'front', count: 8 },
+    { name: 'back',  count: 7 },
+    { name: 'right', count: 5 },
+    { name: 'left',  count: 5 },
+    { name: 'top',   count: 4 },
+    { name: 'bottom', count: 4 }
+  ];
+
+  faces.forEach(f => {
+    const cells = generateVoronoiCells(f.count, 0.44);
+    cells.forEach(poly => {
+      const pts = poly.map(p => mapBoxFacePoint(f.name, p.u, p.v, sx, sy, sz).pos);
+      const norm = mapBoxFacePoint(f.name, 0.5, 0.5, sx, sy, sz).normal;
+      const useFrontMat = (f.name === 'front' && frontOuterMat);
+      const faceMat = useFrontMat ? frontOuterMat : outerMat;
+      const faceUvs = useFrontMat ? poly.map(p => ({ u: p.u, v: p.v })) : null;
+      const built = createSolidVoronoiShardMesh(pts, norm, thickness, faceMat, innerMat, crackLineMat, false, faceUvs);
+      const patchIdx = patches.length;
+      built.mesh.userData = { patchIdx };
+
+      // 隨機微歪旋轉軸，模擬真實蠟殼被壓裂的起伏角度
+      const randVec = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      const tiltAxis = new THREE.Vector3().crossVectors(norm, randVec).normalize();
+      if (tiltAxis.lengthSq() < 0.01) tiltAxis.set(1, 0, 0);
+
+      patches.push({
+        idx: patchIdx,
+        group: built.group,
+        mesh: built.mesh,
+        crackBorder: built.crackBorder,
+        restPos: built.restPos,
+        normal: norm.clone(),
+        state: 'intact', // intact -> cracked -> detached
+        crackOffset: 0.024 + Math.random() * 0.028,
+        crackTiltAxis: tiltAxis,
+        crackTiltAngle: 0.11 + Math.random() * 0.13,
+        curOffset: 0,
+        curTilt: 0,
+        curScale: 1.0,
+        vel: new THREE.Vector3(),
+        rotVel: new THREE.Vector3(),
+        life: 1.0,
+        noiseWeight: 0.72 + Math.random() * 0.56 // 讓碎裂範圍呈不規則鋸齒形狀
+      });
+    });
+  });
+  return patches;
+}
+
+function buildSphereShellPatches(radius, thickness, outerMat, innerMat, crackLineMat, berryIndex = 0) {
+  const patches = [];
+  // 用 Fibonacci 球面撒點產生大小不一的糖殼區塊，切出不規則多邊形片
+  const dirs = [];
+  const count = 11;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (i / (count - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = golden * i + (Math.random() - 0.5) * 0.45;
+    dirs.push(new THREE.Vector3(
+      Math.cos(theta) * r + (Math.random() - 0.5) * 0.14,
+      y + (Math.random() - 0.5) * 0.14,
+      Math.sin(theta) * r + (Math.random() - 0.5) * 0.14
+    ).normalize());
+  }
+
+  dirs.forEach(dir => {
+    // 為每個方向建立一個不規則 5～7 邊形的弧面片
+    const sides = 5 + Math.floor(Math.random() * 3);
+    const ref = Math.abs(dir.y) > 0.85 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const t1 = new THREE.Vector3().crossVectors(dir, ref).normalize();
+    const t2 = new THREE.Vector3().crossVectors(dir, t1).normalize();
+    const angSpread = 0.42 + Math.random() * 0.14;
+    const pts = [];
+    for (let s = 0; s < sides; s++) {
+      const a = (s / sides) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
+      const rr = angSpread * (0.82 + Math.random() * 0.30);
+      const p = dir.clone()
+        .addScaledVector(t1, Math.cos(a) * rr)
+        .addScaledVector(t2, Math.sin(a) * rr)
+        .normalize()
+        .multiplyScalar(radius);
+      pts.push(p);
+    }
+
+    const built = createSolidVoronoiShardMesh(pts, dir, thickness, outerMat, innerMat, crackLineMat, true);
+    // 將平面中心向外微推貼齊球面，避免紅色果肉從碎片正中央穿透
+    const chordFactor = 1.0 / Math.max(0.84, Math.cos(angSpread * 0.85));
+    built.group.position.multiplyScalar(chordFactor);
+    built.restPos.copy(built.group.position);
+    const patchIdx = patches.length;
+    built.mesh.userData = { patchIdx, berryIndex };
+
+    const randVec = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+    const tiltAxis = new THREE.Vector3().crossVectors(dir, randVec).normalize();
+    if (tiltAxis.lengthSq() < 0.01) tiltAxis.set(1, 0, 0);
+
+    patches.push({
+      idx: patchIdx,
+      berryIndex,
+      group: built.group,
+      mesh: built.mesh,
+      crackBorder: built.crackBorder,
+      restPos: built.restPos,
+      normal: dir.clone(),
+      state: 'intact',
+      crackOffset: 0.018 + Math.random() * 0.022,
+      crackTiltAxis: tiltAxis,
+      crackTiltAngle: 0.14 + Math.random() * 0.16,
+      curOffset: 0,
+      curTilt: 0,
+      curScale: 1.0,
+      vel: new THREE.Vector3(),
+      rotVel: new THREE.Vector3(),
+      life: 1.0,
+      noiseWeight: 0.72 + Math.random() * 0.56
+    });
+  });
+
+  return patches;
+}
+
+/* ---------- 局部蠟殼碎裂（點擊 1：原地碎裂；點擊 2：掉落碎片） ---------- */
+function applyLocalizedShellClick(patches, localHit, shardColor, opts = {}) {
+  const {
+    maxCrackPerClick = 4,
+    dropRadius = 0.65,
+    onSoundCrack = () => SoundFX.playWaxCrack(0.85),
+    onSoundDrop = () => SoundFX.playWaxCrack(1.05),
+    onSoundComplete = null,
+    spawnParent = activeToyGroup
+  } = opts;
+
+  const crackedNear = [];
+  const intactCandidates = [];
+
+  patches.forEach(p => {
+    if (p.state === 'detached') return;
+    const dist = p.restPos.distanceTo(localHit);
+    if (p.state === 'cracked') {
+      crackedNear.push({ p, dist });
+    } else if (p.state === 'intact') {
+      intactCandidates.push({ p, weightedDist: dist * p.noiseWeight, dist });
+    }
+  });
+
+  let droppedCount = 0;
+  let newlyCrackedCount = 0;
+
+  // 1) 先讓點擊點附近「已經碎裂但未掉落」的碎片脫落！
+  crackedNear.sort((a, b) => a.dist - b.dist);
+  crackedNear.forEach(({ p, dist }) => {
+    if (dist <= dropRadius || (intactCandidates.length === 0 && droppedCount < 4)) {
+      p.state = 'detached';
+      p.crackBorder.visible = false;
+      p.vel.copy(p.normal).multiplyScalar(0.9 + Math.random() * 0.9);
+      p.vel.y += 0.55 + Math.random() * 0.8;
+      p.vel.x += (Math.random() - 0.5) * 0.9;
+      p.vel.z += (Math.random() - 0.5) * 0.9;
+      p.rotVel.set(
+        (Math.random() - 0.5) * 9,
+        (Math.random() - 0.5) * 9,
+        (Math.random() - 0.5) * 9
+      );
+      droppedCount++;
+    }
+  });
+
+  // 2) 若還有完整區塊，從點擊處往外小範圍不規則碎裂（但留在外殼上！）
+  intactCandidates.sort((a, b) => a.weightedDist - b.weightedDist);
+  const toCrack = intactCandidates.slice(0, maxCrackPerClick);
+  toCrack.forEach(({ p }) => {
+    p.state = 'cracked';
+    p.crackBorder.visible = true;
+    p.curOffset = p.crackOffset * 0.45;
+    p.curTilt = p.crackTiltAngle * 0.45;
+    newlyCrackedCount++;
+  });
+
+  if (droppedCount > 0) {
+    onSoundDrop();
+    spawnFlakes(shardColor, Math.min(8, 2 + droppedCount * 2), localHit);
+  } else if (newlyCrackedCount > 0) {
+    onSoundCrack();
+    spawnFlakes(shardColor, 2, localHit);
+  }
+
+  const remainingIntact = patches.filter(p => p.state === 'intact').length;
+  const remainingCracked = patches.filter(p => p.state === 'cracked').length;
+  const detachedCount = patches.filter(p => p.state === 'detached').length;
+  const allDone = remainingIntact === 0 && remainingCracked === 0;
+
+  if (allDone && onSoundComplete) onSoundComplete();
+
+  return {
+    droppedCount,
+    newlyCrackedCount,
+    remainingIntact,
+    remainingCracked,
+    detachedCount,
+    total: patches.length,
+    allDone
+  };
+}
+
+function buildActiveToy(toyId) {
+  clearStudio();
+  currentSquishId = toyId;
+  const info = getVariantById(toyId);
+  document.getElementById('squish-icon').textContent = info.icon;
+  document.getElementById('squish-name').textContent = info.name;
+  document.getElementById('squish-subtitle').textContent = info.subtitle;
+
+  const actionsEl = document.getElementById('squish-dynamic-actions');
+  actionsEl.innerHTML = '';
+
+  activeToyGroup = new THREE.Group();
+  squishStudioGroup.add(activeToyGroup);
+
+  if (toyId === 'chocolate_bar' || toyId === 'butter_crisp') {
+    const isChoco = toyId === 'chocolate_bar';
+    const shellHex = isChoco ? 0x5A352A : 0xFFF3B0;
+    const innerHex = isChoco ? 0x8D6E63 : 0xFFF8D6;
+    const mixedHex = isChoco ? 0x8D6E63 : 0xFFD43B;
+    const sx = isChoco ? 1.12 : 1.98;
+    const sy = isChoco ? 1.96 : 0.78;
+    const sz = isChoco ? 0.36 : 0.78;
+
+    const coreGeo = new THREE.BoxGeometry(sx - 0.08, sy - 0.08, sz - 0.08);
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xFFFDF5, roughness: 0.88 });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    activeToyGroup.add(coreMesh);
+
+    const shellTex = createCanvasTexture((ctx, w, h) => {
+      if (isChoco) {
+        // 經典排裝巧克力紋理（深棕色底＋立體切格陰影）
+        ctx.fillStyle = '#5A352A';
+        ctx.fillRect(0, 0, w, h);
+        const cols = 3, rows = 4;
+        const padX = w * 0.055, padY = h * 0.04;
+        const cellW = (w - padX * (cols + 1)) / cols;
+        const cellH = (h - padY * (rows + 1)) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = padX + c * (cellW + padX);
+            const y = padY + r * (cellH + padY);
+            const g = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+            g.addColorStop(0, '#784839');
+            g.addColorStop(0.5, '#5D362B');
+            g.addColorStop(1, '#3E221A');
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = 'rgba(255, 224, 200, 0.2)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(x + 4, y + 4, cellW - 8, cellH - 8);
+          }
+        }
+      } else {
+        // 奶油條：淡奶油黃底色＋外層白霧蠟感
+        ctx.fillStyle = '#FFF3B0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+      }
+    }, 256, isChoco ? 384 : 160);
+
+    const outerMat = new THREE.MeshStandardMaterial({
+      map: shellTex,
+      roughness: isChoco ? 0.28 : 0.42,
+      metalness: isChoco ? 0.08 : 0.02
+    });
+    const innerMat = new THREE.MeshStandardMaterial({ color: innerHex, roughness: 0.82 });
+    const crackLineMat = new THREE.LineBasicMaterial({ color: isChoco ? 0xFFE8CC : 0xFFFFFF, transparent: true, opacity: 0.95 });
+
+    const intactShell = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), outerMat);
+    let butterFrontMat = null;
+
+    if (isChoco) {
+      // 立體 3x4 凸起斜角巧克力方格（參考圖二）
+      const blockMat = new THREE.MeshStandardMaterial({ color: 0x62392D, roughness: 0.26, metalness: 0.1 });
+      const cols = 3, rows = 4;
+      const bw = 0.28, bh = 0.38, bd = 0.11;
+      const gapX = 0.33, gapY = 0.44;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const bGeo = new THREE.CylinderGeometry(0.115, 0.165, bd, 4);
+          bGeo.rotateY(Math.PI / 4);
+          bGeo.rotateX(Math.PI / 2);
+          bGeo.scale(bw / 0.23, bh / 0.23, 1);
+          const block = new THREE.Mesh(bGeo, blockMat);
+          block.position.set(
+            (c - 1) * gapX,
+            (1.5 - r) * gapY,
+            sz * 0.5 + bd * 0.42
+          );
+          intactShell.add(block);
+        }
+      }
+    } else {
+      // 奶油條正面藍色印刷貼紙（參考圖四）
+      const butterLabelTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = '#FFF4B8';
+        ctx.fillRect(0, 0, w, h);
+        // 淡淡的淡黃蠟光感
+        const wg = ctx.createLinearGradient(0, 0, 0, h);
+        wg.addColorStop(0, 'rgba(255,244,180,0.32)');
+        wg.addColorStop(0.5, 'rgba(255,235,140,0.12)');
+        wg.addColorStop(1, 'rgba(255,240,160,0.22)');
+        ctx.fillStyle = wg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#2B67B0';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        // 左欄文字（固定在左側 0.05 ~ 0.34，避免與右欄 BUTTER 重疊）
+        ctx.font = '700 40px "Arial Narrow", sans-serif';
+        ctx.fillText('4oz.', w * 0.19, h * 0.41);
+        ctx.font = '700 17px sans-serif';
+        ctx.fillText('NET WT (113 G)', w * 0.19, h * 0.64);
+
+        // 右欄文字（固定在右側 0.38 ~ 0.95，留出充足間距）
+        ctx.font = '700 22px sans-serif';
+        ctx.fillText('SALTED', w * 0.67, h * 0.27);
+        ctx.font = '900 72px "Arial Black", sans-serif';
+        ctx.fillText('BUTTER', w * 0.67, h * 0.58);
+      }, 512, 204);
+
+      butterFrontMat = new THREE.MeshStandardMaterial({ map: butterLabelTex, roughness: 0.48, metalness: 0.02 });
+      const labelFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(sx * 0.985, sy * 0.97),
+        butterFrontMat
+      );
+      labelFace.position.z = sz * 0.5 + 0.004;
+      intactShell.add(labelFace);
+
+      // 外層淡黃色半透明蠟殼
+      const waxMist = new THREE.Mesh(
+        new THREE.BoxGeometry(sx + 0.032, sy + 0.032, sz + 0.032),
+        new THREE.MeshStandardMaterial({
+          color: 0xFFE680,
+          transparent: true,
+          opacity: 0.24,
+          roughness: 0.48,
+          metalness: 0.0,
+          depthWrite: false
+        })
+      );
+      intactShell.add(waxMist);
+    }
+
+    activeToyGroup.add(intactShell);
+
+    const shellGroup = new THREE.Group();
+    shellGroup.visible = false;
+    const patches = buildBoxShellPatches(sx, sy, sz, 0.055, outerMat, innerMat, crackLineMat, isChoco ? null : butterFrontMat);
+    patches.forEach(p => shellGroup.add(p.group));
+    activeToyGroup.add(shellGroup);
+
+    interactState = {
+      type: toyId,
+      intactShell,
+      shellGroup,
+      shellRevealed: false,
+      patches,
+      raycastMeshes: [intactShell, ...patches.map(p => p.mesh)],
+      coreMesh,
+      coreMat,
+      shellHex,
+      mixedHex,
+      clicks: 0,
+      kneads: 0,
+      phase: 'crack' // crack -> knead
+    };
+
+    setBadgeUI(`${info.icon} 點擊想碎的位置！第一次裂開、第二次掉落（約10次全剝落）`);
+    setProgressUI('脆皮剝落', 0, `0/${patches.length}`);
+    actionsEl.innerHTML = `
+      <button class="btn-secondary pink" onclick="interactPrimary()">💥 按壓脆皮（點擊畫面指定位置更真實！）</button>
+      <button class="btn-secondary mint" onclick="buildActiveToy('${toyId}')">🔄 重新還原</button>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  } else if (toyId === 'honey_toast') {
+    // 參考圖三：厚片焦糖蜜糖吐司方塊＋擠花鮮奶油山＋焦糖淋醬＋莓果薄荷葉＋明顯糖殼反光
+    const sx = 1.48, sy = 0.72, sz = 1.38;
+    const toastSideTex = createCanvasTexture((ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#8A440F');
+      g.addColorStop(0.28, '#C87828');
+      g.addColorStop(1, '#A65618');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // 吐司多孔金黃烘焙肌理
+      for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 160, 0.24)' : 'rgba(92, 38, 8, 0.24)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 垂直流下的琥珀焦糖淋醬條
+      ctx.fillStyle = 'rgba(182, 82, 6, 0.78)';
+      [0.14, 0.34, 0.56, 0.78, 0.90].forEach(rx => {
+        const dx = rx * w;
+        const dh = h * (0.45 + Math.random() * 0.45);
+        ctx.beginPath();
+        ctx.roundRect(dx - 8, 0, 16, dh, 8);
+        ctx.fill();
+      });
+    }, 256, 160);
+
+    const toastGeo = new THREE.BoxGeometry(sx - 0.08, sy - 0.06, sz - 0.08);
+    const toastMat = new THREE.MeshStandardMaterial({ map: toastSideTex, roughness: 0.72 });
+    const toastMesh = new THREE.Mesh(toastGeo, toastMat);
+    toastMesh.position.y = -0.32;
+    activeToyGroup.add(toastMesh);
+
+    // 頂部擠花鮮奶油山
+    const creamMesh = new THREE.Group();
+    creamMesh.position.set(0, 0.06, 0);
+    const creamMat = new THREE.MeshStandardMaterial({ color: 0xFFFDF7, roughness: 0.55 });
+    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 0.32, 16), creamMat);
+    c1.position.y = 0.14;
+    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 0.28, 16), creamMat);
+    c2.position.y = 0.38;
+    const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.26, 14), creamMat);
+    c3.position.y = 0.58;
+    creamMesh.add(c1, c2, c3);
+
+    // 焦糖淋醬線條（繞著奶油山斜淋下來）
+    const drizzleMat = new THREE.MeshStandardMaterial({ color: 0xC66306, roughness: 0.08, metalness: 0.25 });
+    [-0.28, -0.06, 0.18, 0.34].forEach((ox, idx) => {
+      const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.62, 8), drizzleMat);
+      strip.position.set(ox, 0.32, 0.36 - Math.abs(ox) * 0.42);
+      strip.rotation.x = -0.52;
+      strip.rotation.z = (idx - 1.5) * 0.18;
+      creamMesh.add(strip);
+    });
+
+    // 小紅莓、藍莓與薄荷葉點綴
+    const berryRed = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshStandardMaterial({ color: 0xE0243E, roughness: 0.35 }));
+    berryRed.position.set(0.06, 0.68, 0.08);
+    const berryRed2 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), new THREE.MeshStandardMaterial({ color: 0xD61F3C, roughness: 0.35 }));
+    berryRed2.position.set(0.28, 0.42, 0.24);
+    const berryBlue = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), new THREE.MeshStandardMaterial({ color: 0x3B4261, roughness: 0.32 }));
+    berryBlue.position.set(-0.08, 0.60, 0.18);
+    const mintMat = new THREE.MeshStandardMaterial({ color: 0x3A9D23, roughness: 0.55 });
+    const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mintMat);
+    leaf1.scale.set(1.3, 0.32, 0.8);
+    leaf1.position.set(-0.14, 0.70, 0.04);
+    leaf1.rotation.z = 0.45;
+    const leaf2 = leaf1.clone();
+    leaf2.position.set(-0.22, 0.56, 0.16);
+    leaf2.rotation.z = 0.72;
+    creamMesh.add(berryRed, berryRed2, berryBlue, leaf1, leaf2);
+    activeToyGroup.add(creamMesh);
+
+    // 吐司外層高反光蜜糖脆殼（明顯反光光澤）
+    const outerMat = new THREE.MeshStandardMaterial({
+      color: 0xFFA928,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.05,
+      metalness: 0.35,
+      emissive: 0x6E3500,
+      emissiveIntensity: 0.16
+    });
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: 0xFFE3A3,
+      transparent: true,
+      opacity: 0.86,
+      roughness: 0.42
+    });
+    const crackLineMat = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.98 });
+
+    const intactShell = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), outerMat);
+    intactShell.position.y = -0.32;
+    // 加上高光條紋強化糖殼反光感
+    const glossMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.46, depthWrite: false });
+    const gStripe1 = new THREE.Mesh(new THREE.PlaneGeometry(0.28, sy * 0.72), glossMat);
+    gStripe1.position.set(-sx * 0.24, 0, sz * 0.5 + 0.008);
+    gStripe1.rotation.z = -0.18;
+    const gStripe2 = new THREE.Mesh(new THREE.PlaneGeometry(0.11, sy * 0.64), glossMat);
+    gStripe2.position.set(sx * 0.02, 0.02, sz * 0.5 + 0.008);
+    gStripe2.rotation.z = -0.18;
+    intactShell.add(gStripe1, gStripe2);
+    activeToyGroup.add(intactShell);
+
+    const shellGroup = new THREE.Group();
+    shellGroup.position.y = -0.32;
+    shellGroup.visible = false;
+    const patches = buildBoxShellPatches(sx, sy, sz, 0.052, outerMat, innerMat, crackLineMat);
+    patches.forEach(p => shellGroup.add(p.group));
+    activeToyGroup.add(shellGroup);
+
+    interactState = {
+      type: toyId,
+      intactShell,
+      shellGroup,
+      shellRevealed: false,
+      patches,
+      raycastMeshes: [intactShell, ...patches.map(p => p.mesh)],
+      toastMesh,
+      toastMat,
+      creamMesh,
+      clicks: 0,
+      kneads: 0,
+      phase: 'crack' // crack -> knead
+    };
+
+    setBadgeUI('🍞 點擊蜜糖外殼！第一次碎裂、第二次掉落（約10次全剝落）');
+    setProgressUI('糖殼剝落', 0, `0/${patches.length}`);
+    actionsEl.innerHTML = `
+      <button class="btn-secondary pink" onclick="interactPrimary()">🥄 敲擊蜜糖／揉捏融合</button>
+      <button class="btn-secondary mint" onclick="buildActiveToy('honey_toast')">🔄 重新裹糖</button>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  } else if (toyId === 'ramune' || toyId === 'coca_cola') {
+    const isRamune = toyId === 'ramune';
+    const liquidHex = isRamune ? 0x62D8F2 : 0x4A1C0A;
+    const slimeHex = isRamune ? 0x6CE0F7 : 0x6E2C12;
+
+    const bottleGroup = new THREE.Group();
+    const raycastMeshes = [];
+    let capMesh = null;
+    let innerLiquidMesh = null;
+
+    if (isRamune) {
+      // 圖一：經典日本彈珠汽水 Codd-neck 葫蘆凹腰玻璃瓶身
+      const glassPts = [
+        new THREE.Vector2(0.0, -1.00),
+        new THREE.Vector2(0.30, -1.00),
+        new THREE.Vector2(0.34, -0.94),
+        new THREE.Vector2(0.34, -0.10),
+        new THREE.Vector2(0.31,  0.04),
+        new THREE.Vector2(0.21,  0.20),
+        new THREE.Vector2(0.165, 0.28), // 彈珠凹腰縮口
+        new THREE.Vector2(0.18,  0.36),
+        new THREE.Vector2(0.255, 0.50), // 彈珠室鼓起
+        new THREE.Vector2(0.245, 0.64),
+        new THREE.Vector2(0.175, 0.78),
+        new THREE.Vector2(0.165, 0.84)
+      ];
+      const glassGeo = new THREE.LatheGeometry(glassPts, 36);
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xDCF8FF,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.06,
+        metalness: 0.05,
+        depthWrite: false
+      });
+      const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+      bottleGroup.add(glassMesh);
+      raycastMeshes.push(glassMesh);
+
+      // 內部天藍色汽水液體
+      const liqPts = [
+        new THREE.Vector2(0.0, -0.96),
+        new THREE.Vector2(0.29, -0.96),
+        new THREE.Vector2(0.31, -0.90),
+        new THREE.Vector2(0.31, -0.10),
+        new THREE.Vector2(0.28,  0.03),
+        new THREE.Vector2(0.19,  0.19),
+        new THREE.Vector2(0.145, 0.28),
+        new THREE.Vector2(0.16,  0.36),
+        new THREE.Vector2(0.228, 0.50),
+        new THREE.Vector2(0.215, 0.62),
+        new THREE.Vector2(0.0,   0.62)
+      ];
+      const liqGeo = new THREE.LatheGeometry(liqPts, 32);
+      const liqMat = new THREE.MeshStandardMaterial({
+        color: liquidHex,
+        transparent: true,
+        opacity: 0.78,
+        roughness: 0.08,
+        metalness: 0.04
+      });
+      innerLiquidMesh = new THREE.Mesh(liqGeo, liqMat);
+      bottleGroup.add(innerLiquidMesh);
+
+      // 瓶中玻璃彈珠
+      const marble = new THREE.Mesh(
+        new THREE.SphereGeometry(0.072, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xB8F2FF, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.88 })
+      );
+      marble.position.set(0.04, 0.56, 0.06);
+      bottleGroup.add(marble);
+
+      // 粉白封膜瓶蓋（含紅色日文細字質感）
+      const capTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = '#FFF5F7';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#FAD2DC';
+        ctx.fillRect(0, 0, w, h * 0.28);
+        ctx.fillStyle = '#C94A60';
+        ctx.fillRect(0, h * 0.76, w, 6);
+        ctx.font = '700 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ハタ鉱泉株式会社', w * 0.5, h * 0.88);
+        ctx.fillStyle = '#B84254';
+        for (let y = h * 0.34; y < h * 0.70; y += 13) {
+          ctx.fillRect(w * 0.12, y, w * 0.76, 4);
+        }
+      }, 256, 128);
+      capMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.165, 0.185, 0.30, 28),
+        new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.35 })
+      );
+      capMesh.position.y = 0.92;
+      bottleGroup.add(capMesh);
+      raycastMeshes.push(capMesh);
+
+      // 淡紫藍莓風味「ラムネ」環繞標籤（參考圖一）
+      const ramuneLabelTex = createCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = '#C3A7CE';
+        ctx.fillRect(0, 0, w, h);
+        // 綠色葉子背景
+        ctx.fillStyle = '#6CC24A';
+        ctx.beginPath(); ctx.ellipse(w * 0.35, h * 0.65, 58, 34, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(w * 0.72, h * 0.60, 52, 30, 0.4, 0, Math.PI * 2); ctx.fill();
+
+        // 可愛紫藍色藍莓笑臉角色
+        const drawBlueberry = (bx, by, r, wink = false) => {
+          const bg = ctx.createRadialGradient(bx - r * 0.25, by - r * 0.25, r * 0.1, bx, by, r);
+          bg.addColorStop(0, '#9EB6E6');
+          bg.addColorStop(1, '#5F6FA8');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E6D8F2';
+          ctx.beginPath(); ctx.arc(bx, by - r * 0.55, r * 0.22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#2B2B4B';
+          ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.fill();
+          if (!wink) {
+            ctx.beginPath(); ctx.arc(bx + r * 0.28, by - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillRect(bx + r * 0.18, by - r * 0.10, r * 0.22, 4);
+          }
+          ctx.strokeStyle = '#2B2B4B';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(bx, by + r * 0.08, r * 0.42, 0.2, Math.PI - 0.2); ctx.stroke();
+        };
+        drawBlueberry(w * 0.24, h * 0.42, 48, false);
+        drawBlueberry(w * 0.74, h * 0.38, 40, false);
+        drawBlueberry(w * 0.76, h * 0.78, 36, true);
+
+        // 直式白黃描邊大字「ラムネ」
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 104px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
+        ['ラ', 'ム', 'ネ'].forEach((ch, idx) => {
+          const cy = h * (0.24 + idx * 0.27);
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.strokeText(ch, w * 0.50, cy);
+          ctx.lineWidth = 11;
+          ctx.strokeStyle = '#F7E948';
+          ctx.strokeText(ch, w * 0.50, cy);
+          const tg = ctx.createLinearGradient(0, cy - 42, 0, cy + 42);
+          tg.addColorStop(0, '#9A63B8');
+          tg.addColorStop(1, '#4A2B5E');
+          ctx.fillStyle = tg;
+          ctx.fillText(ch, w * 0.50, cy);
+        });
+
+        // 左下「ブルーベリー味」直式紫標
+        ctx.fillStyle = '#4B285E';
+        ctx.fillRect(w * 0.31, h * 0.46, 36, h * 0.48);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 20px "Noto Sans JP", sans-serif';
+        ['ブ', 'ル', 'ー', 'ベ', 'リ', 'ー', '味'].forEach((ch, idx) => {
+          ctx.fillText(ch, w * 0.31 + 18, h * 0.50 + idx * 24);
+        });
+      }, 512, 360);
+
+      const labelMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.344, 0.344, 0.80, 36, 1, true),
+        new THREE.MeshStandardMaterial({ map: ramuneLabelTex, roughness: 0.32 })
+      );
+      labelMesh.position.y = -0.52;
+      // 讓「ラムネ」正面朝向鏡頭
+      labelMesh.rotation.y = -Math.PI / 2;
+      bottleGroup.add(labelMesh);
+      raycastMeshes.push(labelMesh);
+    } else {
+      // 圖二：經典 Coca-Cola 曲線凹腰寶特瓶造型
+      const colaPts = [
+        new THREE.Vector2(0.0, -1.00),
+        new THREE.Vector2(0.24, -1.00),
+        new THREE.Vector2(0.32, -0.92),
+        new THREE.Vector2(0.34, -0.78),
+        new THREE.Vector2(0.30, -0.56), // 下方曲線收腰
+        new THREE.Vector2(0.33, -0.34),
+        new THREE.Vector2(0.35, -0.22),
+        new THREE.Vector2(0.34,  0.26),
+        new THREE.Vector2(0.35,  0.34),
+        new THREE.Vector2(0.31,  0.54),
+        new THREE.Vector2(0.20,  0.76),
+        new THREE.Vector2(0.135, 0.90),
+        new THREE.Vector2(0.135, 0.96)
+      ];
+      const glassGeo = new THREE.LatheGeometry(colaPts, 36);
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xFFFFFF,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.05,
+        metalness: 0.08,
+        depthWrite: false
+      });
+      const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+      bottleGroup.add(glassMesh);
+      raycastMeshes.push(glassMesh);
+
+      // 內部焦糖深琥珀色可樂液體
+      const liqPts = [
+        new THREE.Vector2(0.0, -0.96),
+        new THREE.Vector2(0.22, -0.96),
+        new THREE.Vector2(0.30, -0.89),
+        new THREE.Vector2(0.318, -0.76),
+        new THREE.Vector2(0.278, -0.56),
+        new THREE.Vector2(0.308, -0.34),
+        new THREE.Vector2(0.328, -0.22),
+        new THREE.Vector2(0.318,  0.26),
+        new THREE.Vector2(0.325,  0.34),
+        new THREE.Vector2(0.29,   0.52),
+        new THREE.Vector2(0.24,   0.62),
+        new THREE.Vector2(0.0,    0.62)
+      ];
+      const liqGeo = new THREE.LatheGeometry(liqPts, 32);
+      const liqMat = new THREE.MeshStandardMaterial({
+        color: liquidHex,
+        emissive: 0x3A1104,
+        emissiveIntensity: 0.28,
+        roughness: 0.08,
+        metalness: 0.12
+      });
+      innerLiquidMesh = new THREE.Mesh(liqGeo, liqMat);
+      bottleGroup.add(innerLiquidMesh);
+
+      // 經典直向立體稜紋（上下半段曲線瓶身）
+      const ribMat = new THREE.MeshStandardMaterial({
+        color: 0x8C3A16,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.15
+      });
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2;
+        const ribLow = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.62, 6), ribMat);
+        ribLow.position.set(Math.cos(ang) * 0.305, -0.58, Math.sin(ang) * 0.305);
+        bottleGroup.add(ribLow);
+        const ribTop = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.26, 6), ribMat);
+        ribTop.position.set(Math.cos(ang) * 0.305, 0.42, Math.sin(ang) * 0.305);
+        ribTop.rotation.z = Math.cos(ang) * 0.22;
+        ribTop.rotation.x = -Math.sin(ang) * 0.22;
+        bottleGroup.add(ribTop);
+      }
+
+      // 經典紅色螺紋瓶蓋＋頸環
+      capMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.152, 0.20, 28),
+        new THREE.MeshStandardMaterial({ color: 0xE61D2B, roughness: 0.28 })
+      );
+      capMesh.position.y = 1.03;
+      const neckRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.142, 0.016, 10, 24),
+        new THREE.MeshStandardMaterial({ color: 0xE61D2B, roughness: 0.3 })
+      );
+      neckRing.rotation.x = Math.PI / 2;
+      neckRing.position.y = 0.89;
+      bottleGroup.add(capMesh, neckRing);
+      raycastMeshes.push(capMesh);
+
+      // 經典大紅色 Coca-Cola 環繞標籤（參考圖二）
+      const colaLabelTex = createCanvasTexture((ctx, w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, w, 0);
+        bg.addColorStop(0, '#B50F1A');
+        bg.addColorStop(0.25, '#E41B23');
+        bg.addColorStop(0.5, '#F0222A');
+        bg.addColorStop(0.75, '#E41B23');
+        bg.addColorStop(1, '#B50F1A');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'italic 700 84px "Brush Script MT", "Georgia", serif';
+        ctx.fillText('Coca-Cola', w * 0.5, h * 0.42);
+        ctx.font = '700 24px sans-serif';
+        ctx.fillText('ORIGINAL TASTE', w * 0.5, h * 0.72);
+        ctx.font = '500 15px sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillText('Delicious & Refreshing', w * 0.5, h * 0.87);
+      }, 512, 220);
+
+      const labelMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.348, 0.352, 0.48, 36, 1, true),
+        new THREE.MeshStandardMaterial({ map: colaLabelTex, roughness: 0.28 })
+      );
+      labelMesh.position.y = 0.02;
+      labelMesh.rotation.y = -Math.PI / 2;
+      bottleGroup.add(labelMesh);
+      raycastMeshes.push(labelMesh);
+    }
+
+    activeToyGroup.add(bottleGroup);
+
+    // 黏稠史萊姆傾倒流束（隨傾倒過程拉長、晃動、變細回縮）
+    const pourStreamGroup = new THREE.Group();
+    pourStreamGroup.visible = false;
+    const streamMat = new THREE.MeshPhysicalMaterial({
+      color: slimeHex,
+      roughness: 0.06,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.88
+    });
+    const streamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 1.0, 18, 12), streamMat);
+    const streamBlobs = [];
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 14), streamMat);
+      pourStreamGroup.add(b);
+      streamBlobs.push(b);
+    }
+    pourStreamGroup.add(streamCore);
+    activeToyGroup.add(pourStreamGroup);
+
+    // 倒出後的氣泡史萊姆本體
+    const slimeGeo = new THREE.SphereGeometry(0.88, 40, 32);
+    const slimeBasePos = new Float32Array(slimeGeo.attributes.position.array);
+    const slimeMesh = new THREE.Mesh(
+      slimeGeo,
+      new THREE.MeshStandardMaterial({
+        color: slimeHex,
+        roughness: 0.08,
+        metalness: 0.06,
+        transparent: true,
+        opacity: 0.90
+      })
+    );
+    slimeMesh.scale.set(0.01, 0.01, 0.01);
+    slimeMesh.position.y = -0.42;
+    slimeMesh.visible = false;
+    activeToyGroup.add(slimeMesh);
+    raycastMeshes.push(slimeMesh);
+
+    interactState = {
+      type: toyId,
+      isRamune,
+      poured: false,
+      pourPhase: 'idle', // idle -> pouring -> done
+      pourTimer: 0,
+      pops: 0,
+      bottleGroup,
+      capMesh,
+      innerLiquidMesh,
+      pourStreamGroup,
+      streamCore,
+      streamBlobs,
+      slimeMesh,
+      slimeGeo,
+      slimeBasePos,
+      ripples: [],
+      raycastMeshes
+    };
+
+    setBadgeUI(isRamune ? '🥤 點擊彈珠汽水瓶身，倒出天藍色史萊姆！' : '🍾 點擊可樂瓶身，倒出焦糖色史萊姆！', 'slime-mode');
+    setProgressUI('氣泡啵聲', 0, '0 次');
+    actionsEl.innerHTML = `
+      <button class="btn-secondary blue" id="pour-btn" onclick="interactPrimary()">🫗 倒出史萊姆</button>
+      <button class="btn-secondary mint" onclick="buildActiveToy('${toyId}')">🔄 裝回玻璃瓶</button>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  } else if (toyId === 'tanghulu') {
+    const skewer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, 2.55, 10),
+      new THREE.MeshStandardMaterial({ color: 0xE6CCB2, roughness: 0.7 })
+    );
+    skewer.rotation.z = 0.08;
+    activeToyGroup.add(skewer);
+
+    const outerMat = new THREE.MeshStandardMaterial({
+      color: 0xFFF5F5,
+      transparent: true,
+      opacity: 0.52,
+      roughness: 0.08
+    });
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: 0xFFFFFF,
+      transparent: true,
+      opacity: 0.78,
+      roughness: 0.38
+    });
+    const crackLineMat = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.98 });
+
+    const berries = [];
+    const allPatches = [];
+    const raycastMeshes = [];
+
+    [-0.65, 0.02, 0.68].forEach((py, idx) => {
+      const bGroup = new THREE.Group();
+      bGroup.position.set(py * -0.08, py, 0);
+      const inner = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 22, 22),
+        new THREE.MeshStandardMaterial({ color: 0xE03131, roughness: 0.68 })
+      );
+      bGroup.add(inner);
+
+      const intactShell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.368, 28, 28),
+        new THREE.MeshStandardMaterial({
+          color: 0xFFE3DC,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.03,
+          metalness: 0.32,
+          emissive: 0x5A0A0A,
+          emissiveIntensity: 0.14
+        })
+      );
+      // 糖殼表面高光反光點（參考圖一晶瑩糖衣感）
+      const glMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.68, depthWrite: false });
+      const gl1 = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), glMat);
+      gl1.scale.set(1.3, 0.72, 0.25);
+      gl1.position.set(-0.14, 0.15, 0.33);
+      gl1.rotation.set(-0.35, -0.35, 0.45);
+      const gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), glMat);
+      gl2.scale.set(1.1, 0.85, 0.25);
+      gl2.position.set(-0.04, 0.23, 0.30);
+      intactShell.add(gl1, gl2);
+      intactShell.userData = { berryIndex: idx, isIntactShell: true };
+      bGroup.add(intactShell);
+      raycastMeshes.push(intactShell);
+
+      const shellGroup = new THREE.Group();
+      shellGroup.visible = false;
+      const bPatches = buildSphereShellPatches(0.374, 0.022, outerMat, innerMat, crackLineMat, idx);
+      bPatches.forEach(p => {
+        shellGroup.add(p.group);
+        allPatches.push(p);
+        raycastMeshes.push(p.mesh);
+      });
+      bGroup.add(shellGroup);
+
+      bGroup.userData = { index: idx, inner, intactShell, shellGroup, shellRevealed: false, patches: bPatches };
+      activeToyGroup.add(bGroup);
+      berries.push(bGroup);
+    });
+
+    // 抽出竹籤並融合後的紅色輕黏土（支援點擊局部凹陷變形）
+    const clayGeo = new THREE.SphereGeometry(0.68, 36, 30);
+    const clayBasePos = new Float32Array(clayGeo.attributes.position.array);
+    const clayMesh = new THREE.Mesh(
+      clayGeo,
+      new THREE.MeshStandardMaterial({ color: 0xE03131, roughness: 0.72 })
+    );
+    clayMesh.visible = false;
+    activeToyGroup.add(clayMesh);
+    raycastMeshes.push(clayMesh);
+
+    interactState = {
+      type: toyId,
+      skewer,
+      berries,
+      patches: allPatches,
+      raycastMeshes,
+      clayMesh,
+      clayGeo,
+      clayBasePos,
+      skewerRemoved: false,
+      merged: false,
+      clicks: 0
+    };
+
+    setBadgeUI('🍡 點擊任一顆糖葫蘆！先裂開糖殼、第二次掉落（約10次全碎）');
+    setProgressUI('糖殼剝落', 0, `0/${allPatches.length}`);
+    actionsEl.innerHTML = `
+      <button class="btn-secondary pink" id="th-main-btn" onclick="interactPrimary()">🔨 輕敲糖葫蘆糖殼</button>
+      <button class="btn-secondary blue" id="th-skewer-btn" onclick="removeTanghuluSkewer()" disabled>🥢 抽出竹籤</button>
+      <button class="btn-secondary mint" onclick="buildActiveToy('tanghulu')">🔄 重新還原</button>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  } else if (toyId === 'osmanthus_tangyuan') {
+    // 製作霧面半透明夾鏈袋正面貼圖（參考實拍：上方封口線＋酒紅色「桂花酒釀 小丸子」印刷＋金色小碗）
+    const bagFrontTex = createCanvasTexture((ctx, w, h) => {
+      // 霧面微白塑膠底
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, 'rgba(248, 246, 250, 0.55)');
+      bg.addColorStop(0.22, 'rgba(255, 255, 255, 0.30)');
+      bg.addColorStop(0.55, 'rgba(252, 250, 255, 0.20)');
+      bg.addColorStop(1, 'rgba(242, 240, 248, 0.38)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 袋子邊緣厚塑膠反光與熱壓封邊
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+
+      // 上方夾鏈條橫線
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.fillRect(10, 68, w - 20, 7);
+      ctx.fillStyle = 'rgba(205, 200, 215, 0.42)';
+      ctx.fillRect(10, 75, w - 20, 3);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(10, 82, w - 20, 4);
+
+      // 袋身斜向塑膠摺痕反光
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, h * 0.18);
+      ctx.lineTo(w * 0.26, h * 0.18);
+      ctx.lineTo(w * 0.06, h * 0.85);
+      ctx.lineTo(w * 0.02, h * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.78, h * 0.20);
+      ctx.lineTo(w * 0.90, h * 0.20);
+      ctx.lineTo(w * 0.95, h * 0.88);
+      ctx.lineTo(w * 0.82, h * 0.88);
+      ctx.closePath();
+      ctx.fill();
+
+      // 印刷文字：「金木犀の白玉」「桂花酒釀」「小丸子」
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(115, 48, 52, 0.92)';
+      ctx.font = '700 18px "Noto Sans TC", "PingFang TC", sans-serif';
+      ctx.fillText('金木犀の白玉', w * 0.5, h * 0.34);
+
+      ctx.font = '900 44px "Noto Serif TC", "Noto Sans TC", serif';
+      ctx.fillStyle = 'rgba(118, 42, 46, 0.95)';
+      ctx.fillText('桂花酒釀', w * 0.5, h * 0.425);
+
+      ctx.font = '900 38px "Noto Serif TC", "Noto Sans TC", serif';
+      ctx.fillText('小丸子', w * 0.45, h * 0.515);
+
+      // 右側金色小碗圖示
+      const bx = w * 0.655, by = h * 0.51;
+      ctx.fillStyle = '#C98A2E';
+      ctx.beginPath();
+      ctx.arc(bx, by, 17, 0, Math.PI);
+      ctx.fill();
+      ctx.fillRect(bx - 19, by - 4, 38, 5);
+      ctx.fillStyle = '#E5B04D';
+      ctx.fillRect(bx - 9, by + 15, 18, 4);
+      // 湯碗蒸氣小點
+      ctx.fillStyle = 'rgba(201, 138, 46, 0.85)';
+      ctx.beginPath(); ctx.arc(bx - 6, by - 10, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx + 1, by - 13, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx + 7, by - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+    }, 384, 460);
+
+    // 袋子背面（半透明霧白）
+    const bagBackMat = new THREE.MeshStandardMaterial({
+      color: 0xF5F3F7,
+      transparent: true,
+      opacity: 0.44,
+      roughness: 0.42,
+      metalness: 0.02,
+      depthWrite: false
+    });
+    const bagBack = new THREE.Mesh(new THREE.BoxGeometry(1.96, 2.22, 0.04), bagBackMat);
+    bagBack.position.set(0, 0.05, -0.28);
+    activeToyGroup.add(bagBack);
+
+    // 建立每顆白玉小丸子的桂花碎貼圖
+    const createBallTex = () => createCanvasTexture((ctx, w, h) => {
+      ctx.fillStyle = '#FAF8F2';
+      ctx.fillRect(0, 0, w, h);
+      // 淡淡奶白陰影質感
+      for (let i = 0; i < 45; i++) {
+        ctx.fillStyle = 'rgba(232, 224, 206, 0.28)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 撒上桂花乾碎（琥珀、金黃、深褐點點）
+      const colors = ['#D9922B', '#E5B04D', '#B66F1E', '#9C5B19', '#F0C869'];
+      for (let i = 0; i < 24; i++) {
+        const cx = Math.random() * w;
+        const cy = Math.random() * h;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.random() * Math.PI);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.5 + Math.random() * 5.2, 1.4 + Math.random() * 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }, 192, 192);
+
+    // 金字塔堆疊於袋子下半部的 10 顆小丸子
+    const positions = [
+      [-0.24,  0.14, 0.00], [0.24,  0.12, -0.02],
+      [-0.48, -0.18, 0.02], [0.00, -0.15,  0.04], [0.48, -0.19, 0.01],
+      [-0.64, -0.52, -0.01], [-0.22, -0.50, 0.03], [0.22, -0.51, 0.02], [0.64, -0.53, -0.02],
+      [0.00,  -0.78, 0.01]
+    ];
+
+    const balls = [];
+    const raycastMeshes = [];
+    positions.forEach(([bx, by, bz], idx) => {
+      const geo = new THREE.SphereGeometry(0.245, 28, 22);
+      const basePos = new Float32Array(geo.attributes.position.array);
+      const mat = new THREE.MeshStandardMaterial({
+        map: createBallTex(),
+        roughness: 0.42,
+        metalness: 0.02
+      });
+      const ball = new THREE.Mesh(geo, mat);
+      ball.position.set(bx, by, bz);
+
+      // 袋內脆殼裂紋線（第一次點擊該顆後出現，碎片留在袋內不掉落）
+      const crackPts = [];
+      for (let c = 0; c < 6; c++) {
+        const ang = (c / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const p0 = new THREE.Vector3(Math.cos(ang) * 0.02, Math.sin(ang) * 0.02, 0.25);
+        const p1 = new THREE.Vector3(Math.cos(ang + 0.16) * 0.12, Math.sin(ang + 0.16) * 0.12, 0.22);
+        const p2 = new THREE.Vector3(Math.cos(ang - 0.12) * 0.21, Math.sin(ang - 0.12) * 0.21, 0.14);
+        crackPts.push(p0, p1, p1, p2);
+      }
+      const crackLines = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(crackPts),
+        new THREE.LineBasicMaterial({ color: 0xD8CFC2, transparent: true, opacity: 0.85 })
+      );
+      crackLines.visible = false;
+      ball.add(crackLines);
+
+      ball.userData = {
+        idx,
+        ballIndex: idx,
+        flat: false,
+        pressCount: 0,
+        geo,
+        basePos,
+        crackLines,
+        deformAnims: []
+      };
+      activeToyGroup.add(ball);
+      balls.push(ball);
+      raycastMeshes.push(ball);
+    });
+
+    // 夾鏈袋正面透明霧面層（置於最後，讓小丸子與裂紋都在袋子裡）
+    const bagFront = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.96, 2.22),
+      new THREE.MeshBasicMaterial({ map: bagFrontTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    );
+    bagFront.position.set(0, 0.05, 0.30);
+    activeToyGroup.add(bagFront);
+
+    // 袋子側面厚塑膠邊條
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0xF3F1F6, transparent: true, opacity: 0.35, roughness: 0.35, depthWrite: false });
+    const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.22, 0.58), sideMat);
+    leftEdge.position.set(-0.98, 0.05, 0.01);
+    const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.22, 0.58), sideMat);
+    rightEdge.position.set(0.98, 0.05, 0.01);
+    const bottomEdge = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.04, 0.58), sideMat);
+    bottomEdge.position.set(0, -1.06, 0.01);
+    activeToyGroup.add(leftEdge, rightEdge, bottomEdge);
+
+    interactState = { type: toyId, balls, raycastMeshes, flatCount: 0 };
+    setBadgeUI('🥣 點哪顆就壓扁哪顆！脆殼留在袋內不掉屑（0 / 10）', 'dough-mode');
+    setProgressUI('壓扁進度', 0, '0/10');
+    actionsEl.innerHTML = `
+      <button class="btn-secondary pink" onclick="interactPrimary()">👇 壓扁一顆小丸子（直接點袋中小丸子更準！）</button>
+      <button class="btn-secondary mint" onclick="buildActiveToy('osmanthus_tangyuan')">🔄 全部揉回圓形</button>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  } else if (toyId === 'keycap') {
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(1.45, 0.42, 1.45),
+      new THREE.MeshStandardMaterial({ color: 0x495057, roughness: 0.5 })
+    );
+    base.position.y = -0.35;
+    activeToyGroup.add(base);
+
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xFFCCD5, roughness: 0.25 });
+    const capGeo = new THREE.CylinderGeometry(0.52, 0.72, 0.68, 4);
+    capGeo.rotateY(Math.PI / 4);
+    const capMesh = new THREE.Mesh(capGeo, capMat);
+    capMesh.position.y = 0.16;
+    activeToyGroup.add(capMesh);
+
+    interactState = { type: toyId, capMesh, capMat, clicks: 0, pressAnim: 0 };
+    setBadgeUI('⌨️ 清脆 Click 連擊：0 下');
+    setProgressUI('療癒連擊', 0, '0 下');
+    actionsEl.innerHTML = `
+      <button class="btn-secondary pink" onclick="interactPrimary()">🔘 按下鍵帽 Click！</button>
+      <div class="keycap-color-row">
+        <button class="color-dot-btn active" style="background:#FFCCD5;" onclick="setKeycapColor('#FFCCD5', this)"></button>
+        <button class="color-dot-btn" style="background:#B8F2E6;" onclick="setKeycapColor('#B8F2E6', this)"></button>
+        <button class="color-dot-btn" style="background:#FFE066;" onclick="setKeycapColor('#FFE066', this)"></button>
+        <button class="color-dot-btn" style="background:#D0BFFF;" onclick="setKeycapColor('#D0BFFF', this)"></button>
+      </div>
+      <button class="btn-secondary" onclick="resetToArcade()">🕹️ 回機台夾盲盒</button>
+    `;
+  }
+}
+
+function setKeycapColor(hex, btnEl) {
+  if (interactState.type !== 'keycap') return;
+  interactState.capMat.color.set(hex);
+  document.querySelectorAll('.color-dot-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  SoundFX.playKeycapClick();
+}
+
+function interactPrimary() {
+  interactAtLocalPoint(null, null);
+}
+
+function pickFallbackTargetPatch(patches) {
+  const cracked = patches.filter(p => p.state === 'cracked');
+  const intact = patches.filter(p => p.state === 'intact');
+  // 先優先掉落一些已碎裂的片，讓按鈕操作同樣有兩段式回饋
+  if (cracked.length >= 4) {
+    return cracked[Math.floor(Math.random() * cracked.length)];
+  }
+  if (intact.length > 0) {
+    return intact[Math.floor(Math.random() * intact.length)];
+  }
+  if (cracked.length > 0) {
+    return cracked[Math.floor(Math.random() * cracked.length)];
+  }
+  return null;
+}
+
+function interactAtLocalPoint(localPoint, hitBerryIndex = null) {
+  const s = interactState;
+  if (!s || !s.type) return;
+
+  if (s.type === 'chocolate_bar' || s.type === 'butter_crisp') {
+    const isChoco = s.type === 'chocolate_bar';
+    if (s.phase === 'crack') {
+      if (!s.shellRevealed) {
+        s.shellRevealed = true;
+        if (s.intactShell) s.intactShell.visible = false;
+        if (s.shellGroup) s.shellGroup.visible = true;
+      }
+      let targetPos = localPoint;
+      if (!targetPos) {
+        const chosen = pickFallbackTargetPatch(s.patches);
+        targetPos = chosen ? chosen.restPos.clone() : new THREE.Vector3(0, 0, 0.4);
+      }
+      s.clicks++;
+      const res = applyLocalizedShellClick(s.patches, targetPos, s.shellHex, {
+        maxCrackPerClick: 4,
+        dropRadius: 0.72,
+        onSoundCrack: () => isChoco ? SoundFX.playChocoShellCrack(false) : SoundFX.playWaxChalkCrack(false),
+        onSoundDrop: () => isChoco ? SoundFX.playChocoShellCrack(true) : SoundFX.playWaxChalkCrack(true)
+      });
+
+      s.coreMesh.scale.set(1.03, 0.96, 1.03);
+      setTimeout(() => s.coreMesh.scale.set(1, 1, 1), 95);
+
+      const pct = ((res.detachedCount + res.remainingCracked * 0.35) / res.total) * 100;
+      setProgressUI('脆皮剝落', pct, `${res.detachedCount}/${res.total}`);
+
+      if (res.allDone) {
+        s.phase = 'knead';
+        setBadgeUI(`${isChoco ? '🍫' : '🧈'} 脆皮全部掉落！露出白色奶油膠，繼續揉捏融合！`, 'dough-mode');
+        setProgressUI('融合度', 0, '0/10');
+      } else {
+        setBadgeUI(
+          res.droppedCount > 0
+            ? `${isChoco ? '🍫' : '🧈'} 掉落 ${res.droppedCount} 片碎片！還有 ${res.remainingCracked} 片碎裂附著中`
+            : `${isChoco ? '🍫' : '🧈'} 蠟殼已碎裂附著（再點一次該處就會掉落！）`
+        );
+      }
+    } else {
+      s.kneads++;
+      if (isChoco) SoundFX.playSlimeSquish();
+      else SoundFX.playToastReboundSquish();
+      spawnFlakes(s.shellHex, 2, localPoint);
+      s.coreMesh.scale.set(1.07, 0.91, 1.07);
+      setTimeout(() => s.coreMesh.scale.set(1, 1, 1), 120);
+      const ratio = Math.min(1, s.kneads / 10);
+      s.coreMat.color.lerp(new THREE.Color(s.mixedHex), 0.22);
+      setProgressUI('融合度', ratio * 100, `${Math.min(10, s.kneads)}/10`);
+      if (s.kneads >= 10) {
+        setBadgeUI(`${isChoco ? '🍫 完全融合為均勻棕色膠感！' : '🧈 完全融合為均勻黃色膠感！'}`, 'dough-mode');
+      }
+    }
+  } else if (s.type === 'honey_toast') {
+    if (s.phase === 'crack') {
+      if (!s.shellRevealed) {
+        s.shellRevealed = true;
+        if (s.intactShell) s.intactShell.visible = false;
+        if (s.shellGroup) s.shellGroup.visible = true;
+      }
+      let targetPos = localPoint;
+      if (!targetPos) {
+        const chosen = pickFallbackTargetPatch(s.patches);
+        targetPos = chosen ? chosen.restPos.clone() : new THREE.Vector3(0, 0, 0.45);
+      }
+      s.clicks++;
+      const res = applyLocalizedShellClick(s.patches, targetPos, 0xF59F00, {
+        maxCrackPerClick: 4,
+        dropRadius: 0.72,
+        onSoundCrack: () => SoundFX.playIceCrack(false),
+        onSoundDrop: () => SoundFX.playIceCrack(true)
+      });
+
+      s.toastMesh.scale.set(1.03, 0.97, 1.03);
+      setTimeout(() => s.toastMesh.scale.set(1, 1, 1), 95);
+
+      const pct = ((res.detachedCount + res.remainingCracked * 0.35) / res.total) * 100;
+      setProgressUI('糖殼剝落', pct, `${res.detachedCount}/${res.total}`);
+
+      if (res.allDone) {
+        s.phase = 'knead';
+        setBadgeUI('🍞 蜜糖外殼全剝落！揉捏吐司與鮮奶油融合（0/20）', 'dough-mode');
+        setProgressUI('揉捏進度', 0, '0/20');
+      } else {
+        setBadgeUI(
+          res.droppedCount > 0
+            ? `🍞 掉落 ${res.droppedCount} 片蜜糖碎片！還有 ${res.remainingCracked} 片碎裂中`
+            : `🍞 蜜糖蠟殼已裂開（再點一次碎片就會掉落！）`
+        );
+      }
+    } else {
+      s.kneads++;
+      SoundFX.playSoftToastSquish();
+      s.toastMesh.scale.set(1.08, 0.9, 1.08);
+      setTimeout(() => s.toastMesh.scale.set(1, 1, 1), 120);
+      const ratio = Math.min(1, s.kneads / 20);
+      s.toastMat.color.lerp(new THREE.Color(0xD99B52), 0.12);
+      s.creamMesh.scale.setScalar(Math.max(0.1, 1 - ratio * 0.9));
+      setBadgeUI(ratio >= 1 ? '🍞 已完美融合成焦糖奶油質感！' : `🍞 反覆揉捏中（${Math.min(20, s.kneads)}/20）`, 'dough-mode');
+      setProgressUI('揉捏進度', ratio * 100, `${Math.min(20, s.kneads)}/20`);
+    }
+  } else if (s.type === 'ramune' || s.type === 'coca_cola') {
+    if (s.pourPhase === 'idle') {
+      s.pourPhase = 'pouring';
+      s.pourTimer = 0;
+      s.slimeMesh.visible = true;
+      s.slimeMesh.scale.set(0.01, 0.01, 0.01);
+      if (s.capMesh) s.capMesh.visible = false;
+      SoundFX.playDrinkOpen(s.isRamune);
+      const btn = document.getElementById('pour-btn');
+      if (btn) btn.disabled = true;
+      setBadgeUI(s.isRamune ? '🫗 傾斜瓶身中，天藍色史萊姆緩緩流出...' : '🫗 傾斜瓶身中，焦糖色史萊姆緩緩流出...', 'slime-mode');
+    } else if (s.pourPhase === 'pouring') {
+      return;
+    } else {
+      s.pops++;
+      SoundFX.playSlimePop();
+      // 將 activeToyGroup 的點擊座標轉回 slimeMesh 幾何體本地座標
+      let hitLocal;
+      if (localPoint) {
+        hitLocal = localPoint.clone().sub(s.slimeMesh.position);
+        hitLocal.x /= s.slimeMesh.scale.x;
+        hitLocal.y /= s.slimeMesh.scale.y;
+        hitLocal.z /= s.slimeMesh.scale.z;
+      } else {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = Math.random() * 0.25;
+        hitLocal = new THREE.Vector3(Math.cos(ang) * rr, 0.85, Math.sin(ang) * rr);
+      }
+      s.ripples.push({ center: hitLocal, age: 0, strength: 1.0 });
+      if (s.ripples.length > 6) s.ripples.shift();
+      setProgressUI('氣泡啵聲', Math.min(100, s.pops * 10), `${s.pops} 次`);
+    }
+  } else if (s.type === 'tanghulu') {
+    const anyLeft = s.patches.some(p => p.state !== 'detached');
+    if (anyLeft) {
+      let berryIdx = hitBerryIndex;
+      if (berryIdx === null || berryIdx === undefined) {
+        const availBerry = s.berries.find(b => b.userData.patches.some(p => p.state !== 'detached'));
+        berryIdx = availBerry ? availBerry.userData.index : 0;
+      }
+      const berry = s.berries[berryIdx];
+      if (!berry.userData.shellRevealed) {
+        berry.userData.shellRevealed = true;
+        if (berry.userData.intactShell) berry.userData.intactShell.visible = false;
+        if (berry.userData.shellGroup) berry.userData.shellGroup.visible = true;
+      }
+      let targetLocal = localPoint;
+      if (!targetLocal) {
+        const chosen = pickFallbackTargetPatch(berry.userData.patches);
+        targetLocal = chosen ? chosen.restPos.clone() : new THREE.Vector3(0, 0, 0.36);
+      } else {
+        // localPoint 是相對於 activeToyGroup，需扣掉 berry.position
+        targetLocal = targetLocal.clone().sub(berry.position);
+      }
+      s.clicks++;
+      const res = applyLocalizedShellClick(berry.userData.patches, targetLocal, 0xFFE3E3, {
+        maxCrackPerClick: 4,
+        dropRadius: 0.45,
+        onSoundCrack: () => SoundFX.playSugarIceCrack(false),
+        onSoundDrop: () => SoundFX.playSugarIceCrack(true)
+      });
+
+      berry.scale.setScalar(0.94);
+      setTimeout(() => berry.scale.setScalar(1), 90);
+
+      const detachedTotal = s.patches.filter(p => p.state === 'detached').length;
+      const crackedTotal = s.patches.filter(p => p.state === 'cracked').length;
+      const pct = ((detachedTotal + crackedTotal * 0.35) / s.patches.length) * 100;
+      setProgressUI('糖殼剝落', pct, `${detachedTotal}/${s.patches.length}`);
+
+      if (detachedTotal === s.patches.length) {
+        const skBtn = document.getElementById('th-skewer-btn');
+        if (skBtn) skBtn.disabled = false;
+        setBadgeUI('🍡 糖殼全剝落！請點擊「抽出竹籤」！');
+      } else {
+        setBadgeUI(
+          res.droppedCount > 0
+            ? `🍡 掉落 ${res.droppedCount} 片糖殼！還有 ${crackedTotal} 片碎裂附著中`
+            : `🍡 糖殼出現碎裂（再點同一顆碎片就會掉落！）`
+        );
+      }
+    } else if (s.skewerRemoved) {
+      SoundFX.playClayKnead();
+      if (!s.merged) {
+        s.merged = true;
+        s.berries.forEach(b => { b.visible = false; });
+        s.clayMesh.visible = true;
+        const mainBtn = document.getElementById('th-main-btn');
+        if (mainBtn) mainBtn.textContent = '🤏 捏凹輕黏土';
+        setBadgeUI('🍡 已融合！點擊黏土任意處即可捏出小範圍凹陷！', 'dough-mode');
+      } else {
+        // 以點擊處為中心小範圍凹陷（保留壓痕，周圍微隆起模擬真實黏土）
+        let hitCenter;
+        if (localPoint) {
+          hitCenter = localPoint.clone();
+        } else {
+          const theta = Math.random() * Math.PI * 0.9 - Math.PI * 0.45;
+          const phi = Math.random() * Math.PI * 0.55 - Math.PI * 0.28;
+          hitCenter = new THREE.Vector3(
+            Math.sin(theta) * Math.cos(phi) * 0.68,
+            Math.sin(phi) * 0.68,
+            Math.cos(theta) * Math.cos(phi) * 0.68
+          );
+        }
+        const posAttr = s.clayGeo.attributes.position;
+        const radius = 0.38;
+        const depth = 0.14;
+        const v = new THREE.Vector3();
+        const dir = new THREE.Vector3();
+        for (let i = 0; i < posAttr.count; i++) {
+          v.fromBufferAttribute(posAttr, i);
+          const dist = v.distanceTo(hitCenter);
+          if (dist < radius * 1.45) {
+            dir.copy(v).normalize();
+            let disp = 0;
+            if (dist < radius) {
+              const t = 1 - dist / radius;
+              disp = -depth * t * t; // 中心凹陷
+            } else {
+              // 邊緣極輕微外推隆起，像手指擠開黏土
+              const t = 1 - (dist - radius) / (radius * 0.45);
+              disp = depth * 0.16 * Math.sin(t * Math.PI);
+            }
+            v.addScaledVector(dir, disp);
+            // 防止過度壓穿到對側
+            if (v.length() < 0.28) v.setLength(0.28);
+            posAttr.setXYZ(i, v.x, v.y, v.z);
+          }
+        }
+        posAttr.needsUpdate = true;
+        s.clayGeo.computeVertexNormals();
+        s.clayMesh.scale.set(1.03, 0.97, 1.03);
+        setTimeout(() => s.clayMesh.scale.setScalar(1), 85);
+        setBadgeUI('🍡 已在點擊處捏出凹陷！（可繼續多處塑形）', 'dough-mode');
+      }
+    }
+  } else if (s.type === 'osmanthus_tangyuan') {
+    let target = null;
+    if (hitBerryIndex !== null && hitBerryIndex !== undefined && s.balls[hitBerryIndex]) {
+      target = s.balls[hitBerryIndex];
+    } else {
+      target = s.balls.find(b => !b.userData.flat) || s.balls[Math.floor(Math.random() * s.balls.length)];
+    }
+    if (target) {
+      SoundFX.playTangyuanSquish();
+      const ud = target.userData;
+      if (!ud.flat) {
+        ud.flat = true;
+        s.flatCount++;
+      }
+      ud.pressCount++;
+      // 隔著袋子顯示脆殼裂紋（不會掉落碎片）
+      if (ud.crackLines) ud.crackLines.visible = true;
+
+      // 取得該顆丸子本地座標上的點擊中心點，產生向外擴散的黏土壓扁動畫
+      let centerLocal;
+      if (localPoint) {
+        centerLocal = localPoint.clone().sub(target.position);
+        if (centerLocal.length() < 0.01) centerLocal.set(0, 0, 0.24);
+        centerLocal.setLength(0.245);
+      } else {
+        centerLocal = new THREE.Vector3(0, 0, 0.245);
+      }
+      const pressDepth = Math.min(0.115, 0.068 + ud.pressCount * 0.012);
+      ud.deformAnims.push({ center: centerLocal, age: 0, targetDepth: pressDepth, lastDisp: new Float32Array(ud.geo.attributes.position.count) });
+
+      setBadgeUI(
+        s.flatCount >= 10
+          ? `🥣 10 顆小丸子都隔袋壓扁了！可繼續按壓加深裂紋`
+          : `🥣 已壓扁小丸子：${s.flatCount} / 10 顆（碎片鎖在袋內）`,
+        'dough-mode'
+      );
+      setProgressUI('壓扁進度', (s.flatCount / 10) * 100, `${s.flatCount}/10`);
+    }
+  } else if (s.type === 'keycap') {
+    s.clicks++;
+    s.pressAnim = 1.0;
+    SoundFX.playKeycapClick();
+    setBadgeUI(`⌨️ 清脆 Click 連擊：${s.clicks} 下`);
+    setProgressUI('療癒連擊', Math.min(100, (s.clicks % 20) * 5), `${s.clicks} 下`);
+  }
+}
+
+function removeTanghuluSkewer() {
+  const s = interactState;
+  if (s.type !== 'tanghulu' || s.skewerRemoved) return;
+  s.skewerRemoved = true;
+  SoundFX.playSkewerSlide();
+  s.skewer.visible = false;
+  const mainBtn = document.getElementById('th-main-btn');
+  if (mainBtn) mainBtn.textContent = '🤲 融合 3 顆輕黏土';
+  const skBtn = document.getElementById('th-skewer-btn');
+  if (skBtn) skBtn.disabled = true;
+  setBadgeUI('🍡 竹籤已抽出！點擊將 3 顆融合塑形！', 'dough-mode');
+}
+
+/* ============================================================
+ * JS 08. 圖鑑 Modal 與盲盒揭曉流程
+ * ============================================================ */
+function openEncyclopedia() {
+  const grid = document.getElementById('enc-grid');
+  grid.innerHTML = '';
+  SQUISH_CATALOG.forEach(item => {
+    const count = collectionData[item.id] || 0;
+    const unlocked = count > 0;
+    const card = document.createElement('div');
+    card.className = 'enc-item ' + (unlocked ? 'unlocked' : 'locked');
+    card.innerHTML = unlocked
+      ? `
+        <div class="enc-icon">${item.icon}</div>
+        <div class="enc-name">${item.name}</div>
+        <div class="enc-count">已獲得 ×${count}</div>
+        <button class="enc-play-btn" onclick="playFromEncyclopedia('${item.id}')">🎮 遊玩</button>
+      `
+      : `
+        <div class="enc-icon">🎁</div>
+        <div class="enc-name">???</div>
+        <div class="enc-locked-tip">透過夾娃娃機<br>盲盒解鎖</div>
+      `;
+    grid.appendChild(card);
+  });
+  document.getElementById('encyclopedia-modal').classList.add('is-open');
+}
+
+function closeEncyclopedia() {
+  document.getElementById('encyclopedia-modal').classList.remove('is-open');
+}
+
+function playFromEncyclopedia(toyId) {
+  closeEncyclopedia();
+  enterSquishMode(toyId);
+}
+
+function showRevealModal(toyId, isNew) {
+  pendingRevealId = toyId;
+  const info = getVariantById(toyId);
+  document.getElementById('reveal-new-badge').style.display = isNew ? 'inline-block' : 'none';
+  document.getElementById('reveal-icon').textContent = info.icon;
+  document.getElementById('reveal-name').textContent = `恭喜獲得「${info.name}」！`;
+  document.getElementById('reveal-desc').textContent = info.desc;
+  document.getElementById('reveal-progress').textContent = `圖鑑收集進度：${getUnlockedCount()} / ${SQUISH_CATALOG.length}`;
+  document.getElementById('reveal-modal').classList.add('is-open');
+
+  if (toyId === 'ramune') SoundFX.playDrinkOpen(true);
+  else if (toyId === 'coca_cola') SoundFX.playDrinkOpen(false);
+  else SoundFX.playWin();
+}
+
+function confirmRevealAndPlay() {
+  document.getElementById('reveal-modal').classList.remove('is-open');
+  enterSquishMode(pendingRevealId);
+}
+
+function closeRevealAndReturn() {
+  document.getElementById('reveal-modal').classList.remove('is-open');
+  resetToArcade();
+}
+
+/* ============================================================
+ * JS 09. 遊戲流程、鍵盤即時顯示、手機虛擬搖桿
+ * ============================================================ */
+function showToast(msg, duration = 0) {
+  const el = document.getElementById('toast-banner');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  if (duration > 0) {
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+  }
+}
+
+function setGrabButtonDisabled(disabled) {
+  const mobileBtn = document.getElementById('grab-btn-mobile');
+  if (mobileBtn) mobileBtn.disabled = disabled;
+}
+
+function updateKeyReadout() {
+  const up = activeKeys.has('ArrowUp') || activeKeys.has('KeyW');
+  const down = activeKeys.has('ArrowDown') || activeKeys.has('KeyS');
+  const left = activeKeys.has('ArrowLeft') || activeKeys.has('KeyA');
+  const right = activeKeys.has('ArrowRight') || activeKeys.has('KeyD');
+  const space = activeKeys.has('Space') || showSpaceFlash;
+
+  if (currentLayoutMode === 'desktop' || activeKeys.size > 0) {
+    moveInput.x = (right ? 1 : 0) - (left ? 1 : 0);
+    moveInput.z = (down ? 1 : 0) - (up ? 1 : 0);
+  }
+
+  ['up', 'down', 'left', 'right', 'space'].forEach(k => {
+    const el = document.getElementById('cap-' + k);
+    if (el) el.classList.toggle('is-active', eval(k));
+  });
+
+  const labels = [];
+  if (up) labels.push('↑/W 往前');
+  if (down) labels.push('↓/S 往後');
+  if (left) labels.push('←/A 往左');
+  if (right) labels.push('→/D 往右');
+  if (space) labels.push('SPACE 下爪');
+  const text = labels.length ? labels.join(' ＋ ') : '（尚未按下按鍵）';
+  const sidebarDisplay = document.getElementById('pressed-key-display');
+  const stagePill = document.getElementById('stage-key-pill');
+  if (sidebarDisplay) sidebarDisplay.textContent = text;
+  if (stagePill) stagePill.textContent = labels.length ? `⌨️ 按下：${text}` : '⌨️ 請按 ↑ ↓ ← → / WASD 移動，SPACE 下爪';
+}
+
+function setupKeyboardInteractions() {
+  const CODES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'];
+  window.addEventListener('keydown', (e) => {
+    if (!CODES.includes(e.code)) return;
+    if (currentState === STATE.PLAYING || currentState === STATE.GRABBING) {
+      e.preventDefault();
+      if (e.code === 'Space') {
+        if (!e.repeat && currentState === STATE.PLAYING) {
+          showSpaceFlash = true;
+          clearTimeout(spaceFlashTimer);
+          spaceFlashTimer = setTimeout(() => { showSpaceFlash = false; updateKeyReadout(); }, 500);
+          activeKeys.add('Space');
+          updateKeyReadout();
+          triggerGrab();
+        }
+        return;
+      }
+      activeKeys.add(e.code);
+      updateKeyReadout();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (CODES.includes(e.code)) { activeKeys.delete(e.code); updateKeyReadout(); }
+  });
+}
+
+let resetJoystickVisual = () => {};
+function setupMobileJoystick() {
+  const base = document.getElementById('joystick-base');
+  const knob = document.getElementById('joystick-knob');
+  const shaft = document.getElementById('joystick-shaft');
+  const readout = document.getElementById('joystick-readout');
+  if (!base || !knob || !shaft) return;
+  const MAX_R = 36;
+  let activeId = null;
+
+  const applyStick = (dx, dy, dragging) => {
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, MAX_R);
+    const ang = Math.atan2(dy, dx);
+    const cx = dist > 0 ? Math.cos(ang) * clamped : 0;
+    const cy = dist > 0 ? Math.sin(ang) * clamped : 0;
+    knob.classList.toggle('is-dragging', dragging);
+    knob.style.transform = `translate(${cx}px, ${cy}px)`;
+    shaft.style.width = `${clamped}px`;
+    shaft.style.transform = `translateY(-50%) rotate(${ang}rad)`;
+    if (currentState === STATE.PLAYING && clamped / MAX_R >= 0.14) {
+      moveInput.x = cx / MAX_R;
+      moveInput.z = cy / MAX_R;
+      if (readout) readout.textContent = '移動中';
+    } else {
+      moveInput.x = 0; moveInput.z = 0;
+      if (readout) readout.textContent = '待命';
+    }
+  };
+  resetJoystickVisual = () => { activeId = null; moveInput.x = 0; moveInput.z = 0; applyStick(0, 0, false); };
+
+  base.addEventListener('pointerdown', (e) => {
+    if (currentState !== STATE.PLAYING) return;
+    e.preventDefault(); SoundFX.init(); activeId = e.pointerId;
+    if (base.setPointerCapture) { try { base.setPointerCapture(e.pointerId); } catch (err) {} }
+    const r = base.getBoundingClientRect();
+    applyStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), true);
+  });
+  base.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activeId) return;
+    e.preventDefault();
+    const r = base.getBoundingClientRect();
+    applyStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), true);
+  });
+  base.addEventListener('pointerup', (e) => { if (e.pointerId === activeId) resetJoystickVisual(); });
+  base.addEventListener('pointercancel', (e) => { if (e.pointerId === activeId) resetJoystickVisual(); });
+}
+
+function startCoinSequence() {
+  if (currentState !== STATE.TITLE) return;
+  SoundFX.init();
+  document.getElementById('insert-coin-btn').disabled = true;
+  currentState = STATE.COIN_CLOSEUP;
+  animTimer = 0;
+  const s = getAspectScale(0.75, 1.32);
+  setCameraView([0.62, 0.98, 1.50 * s], [0.56, 0.60, 0.96], '🎥 特寫鏡頭：投幣啟動中', false, 42);
+  showToast('🪙 正在投入代幣啟動盲盒機...');
+  coinMesh.visible = true;
+  coinMesh.position.set(0.58, 0.88, 1.02);
+}
+
+function findNearestBox(x, z) {
+  let best = cabinetBoxes[0], bestDist = Infinity;
+  cabinetBoxes.forEach(b => {
+    const d = Math.hypot(x - b.userData.homePos.x, z - b.userData.homePos.z);
+    if (d < bestDist) { bestDist = d; best = b; }
+  });
+  return { box: best, dist: bestDist };
+}
+
+function triggerGrab() {
+  if (currentState !== STATE.PLAYING) return;
+  resetJoystickVisual();
+  attempts += 1;
+  document.getElementById('attempt-counter').textContent = attempts;
+  creditSprite.userData.update(attempts);
+  setGrabButtonDisabled(true);
+  currentState = STATE.GRABBING;
+  animTimer = 0;
+
+  const { box, dist } = findNearestBox(clawPos.x, clawPos.z);
+  activeTargetBox = box;
+
+  if (attempts === 1) {
+    grabOutcome = dist <= AIM_RADIUS ? (Math.random() < 0.45 ? 'CATCH' : 'SLIP') : 'MISS';
+    showToast(grabOutcome === 'CATCH' ? '✨ 抓牢神秘盲盒了！' : '🎯 第一發下爪抓取盲盒中...');
+  } else {
+    grabOutcome = 'CATCH';
+    showToast('🔥 第 2 次鎖定神秘盲盒，穩穩夾起！');
+  }
+}
+
+function enterSquishMode(toyId) {
+  currentState = STATE.SQUISH_MODE;
+  machineGroup.visible = false;
+  squishStudioGroup.visible = true;
+  activeKeys.clear();
+  moveInput.x = 0; moveInput.z = 0;
+  document.getElementById('stage-key-pill').classList.remove('is-visible');
+  document.getElementById('start-panel').style.display = 'none';
+  document.getElementById('arcade-controls').style.display = 'none';
+  document.getElementById('squish-controls').style.display = 'flex';
+
+  buildActiveToy(toyId);
+  applyCameraForState(STATE.SQUISH_MODE);
+  showToast(`🎉 正在遊玩「${getVariantById(toyId).name}」！點擊畫面或按鈕互動！`, 2600);
+}
+
+function setupPointerInteractions() {
+  let isDown = false, startX = 0, lastX = 0, moved = false;
+  const dom = renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+
+  dom.addEventListener('pointerdown', (e) => {
+    if (currentState !== STATE.SQUISH_MODE) return;
+    isDown = true; moved = false; startX = lastX = e.clientX;
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!isDown || currentState !== STATE.SQUISH_MODE) return;
+    const dx = e.clientX - lastX;
+    if (Math.abs(e.clientX - startX) > 10) {
+      moved = true;
+      studioTargetRotY += dx * 0.012;
+    }
+    lastX = e.clientX;
+  });
+  dom.addEventListener('pointerup', (e) => {
+    if (!isDown) return;
+    isDown = false;
+    if (currentState === STATE.SQUISH_MODE && !moved) {
+      const rect = dom.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      let localHit = null;
+      let hitBerryIndex = null;
+      if (interactState && interactState.raycastMeshes && activeToyGroup) {
+        const aliveMeshes = interactState.raycastMeshes.filter(m => m.visible && m.parent && m.parent.visible);
+        const hits = raycaster.intersectObjects(aliveMeshes, false);
+        if (hits.length > 0) {
+          localHit = activeToyGroup.worldToLocal(hits[0].point.clone());
+          if (hits[0].object.userData) {
+            if (hits[0].object.userData.berryIndex !== undefined) {
+              hitBerryIndex = hits[0].object.userData.berryIndex;
+            } else if (hits[0].object.userData.ballIndex !== undefined) {
+              hitBerryIndex = hits[0].object.userData.ballIndex;
+            }
+          }
+        }
+      }
+      interactAtLocalPoint(localHit, hitBerryIndex);
+    }
+  });
+}
+
+function resetToArcade() {
+  squishStudioGroup.visible = false;
+  machineGroup.visible = true;
+  attempts = 0; grabOutcome = 'MISS';
+  clawPos = { x: 0, z: 0 }; clawVel = { x: 0, z: 0 }; clawY = 1.66; clawOpenAngle = 0.52;
+  clawRig.rotation.set(0, 0, 0); joyStickPivot.rotation.set(0, 0, 0);
+  floorShadowMesh.position.set(0, 0.715, 0); prizeFlapPivot.rotation.x = 0;
+  holeGlowMat.color.setHex(0xFFE066);
+  activeKeys.clear(); resetJoystickVisual(); updateKeyReadout();
+  document.getElementById('stage-key-pill').classList.remove('is-visible');
+  cabinetBoxes.forEach(b => { b.position.copy(b.userData.homePos); b.rotation.set(0, 0, 0); });
+  document.getElementById('attempt-counter').textContent = '0';
+  creditSprite.userData.update('00');
+  document.getElementById('squish-controls').style.display = 'none';
+  document.getElementById('arcade-controls').style.display = 'none';
+  document.getElementById('start-panel').style.display = 'flex';
+  document.getElementById('insert-coin-btn').disabled = false;
+  setGrabButtonDisabled(false);
+  currentState = STATE.TITLE;
+  applyCameraForState(STATE.TITLE);
+  showToast('投幣再抽一顆神秘盲盒，湊齊 8 款圖鑑吧！');
+}
+
+/* ============================================================
+ * JS 10. 主動畫迴圈
+ * ============================================================ */
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (!renderer || !scene || !camera) return;
+  const dt = Math.min(0.05, (now - prevTime) / 1000);
+  prevTime = now;
+
+  const lerpRate = (currentState === STATE.DROP_TOPDOWN || currentState === STATE.DROP_UPWARD) ? 0.35 : 0.085;
+  camera.position.lerp(cameraTargetPos, lerpRate);
+  currentLookAt.lerp(cameraTargetLook, lerpRate);
+  camera.lookAt(currentLookAt);
+
+  clawProngs.forEach(p => { p.children[0].rotation.z = clawOpenAngle; });
+
+  if (currentState === STATE.COIN_CLOSEUP) {
+    animTimer += dt;
+    coinMesh.rotation.y += dt * 9;
+    if (animTimer < 0.75) {
+      coinMesh.position.y = 0.88 - (animTimer / 0.75) * 0.28;
+    } else if (animTimer >= 0.75 && coinMesh.visible) {
+      coinMesh.visible = false; SoundFX.playCoin(); creditSprite.userData.update('01');
+    } else if (animTimer >= 1.4) {
+      currentState = STATE.PLAYING;
+      document.getElementById('start-panel').style.display = 'none';
+      document.getElementById('arcade-controls').style.display = 'flex';
+      document.getElementById('stage-key-pill').classList.add('is-visible');
+      updateKeyReadout();
+      applyCameraForState(STATE.PLAYING);
+      showToast(currentLayoutMode === 'mobile' ? '🕹️ 拖曳左下紅球搖桿瞄準盲盒！' : '⌨️ 按 ↑↓←→ 或 WASD 移動，空白鍵下爪！');
+    }
+  } else if (currentState === STATE.PLAYING) {
+    clawVel.x = (clawVel.x + moveInput.x * 2.65 * dt) * 0.86;
+    clawVel.z = (clawVel.z + moveInput.z * 2.65 * dt) * 0.86;
+    clawPos.x = THREE.MathUtils.clamp(clawPos.x + clawVel.x * dt, -0.60, 0.60);
+    clawPos.z = THREE.MathUtils.clamp(clawPos.z + clawVel.z * dt, -0.55, 0.52);
+    joyStickPivot.rotation.z = THREE.MathUtils.lerp(joyStickPivot.rotation.z, -moveInput.x * 0.42, 0.22);
+    joyStickPivot.rotation.x = THREE.MathUtils.lerp(joyStickPivot.rotation.x, moveInput.z * 0.42, 0.22);
+    if (Math.hypot(clawVel.x, clawVel.z) > 0.05) {
+      stepSoundCooldown -= dt;
+      if (stepSoundCooldown <= 0) { SoundFX.playStep(); stepSoundCooldown = 0.15; }
+    }
+    clawRig.position.set(clawPos.x, clawY, clawPos.z);
+    floorShadowMesh.position.set(clawPos.x, 0.715, clawPos.z);
+    const { dist } = findNearestBox(clawPos.x, clawPos.z);
+    document.getElementById('align-status').textContent = dist <= AIM_RADIUS ? '🎯 已瞄準神秘盲盒！下爪吧！' : '移動爪子對準喜歡的神秘盲盒';
+  } else if (currentState === STATE.GRABBING) {
+    animTimer += dt;
+    if (animTimer < 0.85) {
+      clawY = THREE.MathUtils.lerp(1.66, 1.06, animTimer / 0.85);
+      clawOpenAngle = 0.58;
+      if (attempts >= 2 && activeTargetBox) {
+        clawPos.x = THREE.MathUtils.lerp(clawPos.x, activeTargetBox.userData.homePos.x, 0.14);
+        clawPos.z = THREE.MathUtils.lerp(clawPos.z, activeTargetBox.userData.homePos.z, 0.14);
+      }
+    } else if (animTimer < 1.35) {
+      clawOpenAngle = THREE.MathUtils.lerp(0.58, grabOutcome === 'CATCH' ? 0.16 : 0.08, (animTimer - 0.85) / 0.5);
+    } else if (animTimer < 2.15) {
+      const p = (animTimer - 1.35) / 0.8;
+      clawY = THREE.MathUtils.lerp(1.06, 1.72, p);
+      if (grabOutcome === 'CATCH' && activeTargetBox) {
+        activeTargetBox.position.set(clawPos.x, clawY - 0.25, clawPos.z);
+      } else if (grabOutcome === 'SLIP' && activeTargetBox) {
+        if (p < 0.52) activeTargetBox.position.set(clawPos.x, clawY - 0.26, clawPos.z);
+        else {
+          if (clawOpenAngle < 0.48) { clawOpenAngle = 0.55; SoundFX.playSlip(); }
+          activeTargetBox.position.y = Math.max(TOY_REST_Y, activeTargetBox.position.y - dt * 2.4);
+        }
+      }
+    } else if (grabOutcome === 'CATCH' && animTimer < 3.05 && activeTargetBox) {
+      clawPos.x = THREE.MathUtils.lerp(clawPos.x, DROP_CHUTE.x, 0.14);
+      clawPos.z = THREE.MathUtils.lerp(clawPos.z, DROP_CHUTE.z, 0.14);
+      activeTargetBox.position.set(clawPos.x, clawY - 0.25, clawPos.z);
+    } else if (grabOutcome === 'CATCH' && activeTargetBox) {
+      currentState = STATE.DROP_TOPDOWN;
+      animTimer = 0; dropRingPulse = 0;
+      clawPos.x = DROP_CHUTE.x; clawPos.z = DROP_CHUTE.z; clawY = 1.72; clawOpenAngle = 0.68;
+      activeTargetBox.position.set(DROP_CHUTE.x, 1.46, DROP_CHUTE.z);
+      document.getElementById('stage-key-pill').classList.remove('is-visible');
+      SoundFX.playDropWhoosh();
+      setCameraView([DROP_CHUTE.x + 0.34, 1.86, DROP_CHUTE.z + 0.22], [DROP_CHUTE.x, 0.48, DROP_CHUTE.z], '🎥 特寫鏡頭：鬆爪俯視掉落', true, 54);
+      showToast('👀 特寫！鬆爪瞬間，看著盲盒掉進中空洞口...');
+    } else {
+      currentState = STATE.PLAYING;
+      clawY = 1.66; clawOpenAngle = 0.52;
+      if (activeTargetBox) activeTargetBox.position.copy(activeTargetBox.userData.homePos);
+      setGrabButtonDisabled(false);
+      showToast('😅 沒夾穩滑掉了！再試一次！', 2200);
+    }
+    clawRig.position.set(clawPos.x, clawY, clawPos.z);
+  } else if (currentState === STATE.DROP_TOPDOWN && activeTargetBox) {
+    animTimer += dt; dropRingPulse += dt * 10;
+    holeGlowMat.color.setHex(Math.sin(dropRingPulse) > 0 ? 0xFF6B9D : 0xFFE066);
+    activeTargetBox.position.y -= dt * (1.25 + animTimer * 1.4);
+    activeTargetBox.rotation.x += dt * 2.8;
+    if (animTimer >= 1.2 || activeTargetBox.position.y <= 0.15) {
+      currentState = STATE.DROP_UPWARD;
+      animTimer = 0; dropBouncePlayed = false; dropToyVy = -0.35;
+      activeTargetBox.position.set(DROP_CHUTE.x, 1.06, DROP_CHUTE.z);
+      SoundFX.playDropWhoosh();
+      setCameraView([DROP_CHUTE.x, -0.30, 1.12], [DROP_CHUTE.x, 0.56, DROP_CHUTE.z], '🎥 特寫鏡頭：洞口由下往上仰視', true, 58);
+      showToast('😲 從 PRIZE 洞口往上看盲盒掉下來！');
+    }
+  } else if (currentState === STATE.DROP_UPWARD && activeTargetBox) {
+    animTimer += dt;
+    const floorStopY = -0.26;
+    if (activeTargetBox.position.y > floorStopY || dropToyVy > 0) {
+      dropToyVy -= 3.8 * dt;
+      activeTargetBox.position.y += dropToyVy * dt;
+      if (activeTargetBox.position.y <= floorStopY) {
+        activeTargetBox.position.y = floorStopY;
+        if (!dropBouncePlayed) { dropBouncePlayed = true; dropToyVy = 0.92; SoundFX.playLandBounce(); }
+        else dropToyVy = 0;
+      }
+    }
+    prizeFlapPivot.rotation.x = THREE.MathUtils.lerp(prizeFlapPivot.rotation.x, activeTargetBox.position.y < 0.22 ? -0.95 : 0, 0.14);
+    if (animTimer >= 2.0) {
+      holeGlowMat.color.setHex(0xFFE066);
+      const toyId = activeTargetBox.userData.toyId;
+      const isNew = unlockToy(toyId);
+      submitCatchRecord(toyId);
+      showRevealModal(toyId, isNew);
+      currentState = STATE.TITLE;
+    }
+  } else if (currentState === STATE.SQUISH_MODE) {
+    squishStudioGroup.rotation.y = THREE.MathUtils.lerp(squishStudioGroup.rotation.y, studioTargetRotY + Math.sin(now * 0.001) * 0.08, 0.1);
+    // 桂花酒釀小丸子：以點擊中心點向外擴散的黏土壓扁動畫（永久留痕不回彈）
+    if (interactState.type === 'osmanthus_tangyuan' && interactState.balls) {
+      for (let bi = 0; bi < interactState.balls.length; bi++) {
+        const ball = interactState.balls[bi];
+        const anims = ball.userData.deformAnims;
+        if (!anims || anims.length === 0) continue;
+        const posAttr = ball.userData.geo.attributes.position;
+        const cnt = posAttr.count;
+        for (let ai = anims.length - 1; ai >= 0; ai--) {
+          const anim = anims[ai];
+          anim.age += dt;
+          const progress = Math.min(1, anim.age / 0.55);
+          // 擴散半徑隨時間由中心點向外推開
+          const spreadR = 0.06 + progress * 0.27;
+          const ease = 1 - Math.pow(1 - progress, 2.5);
+          for (let i = 0; i < cnt; i++) {
+            const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+            const len = Math.hypot(vx, vy, vz) || 1;
+            const dx = vx - anim.center.x, dy = vy - anim.center.y, dz = vz - anim.center.z;
+            const d = Math.hypot(dx, dy, dz);
+            let targetDisp = 0;
+            if (d < spreadR) {
+              const t = 1 - d / spreadR;
+              targetDisp = -anim.targetDepth * t * t * ease;
+            } else if (d < spreadR * 1.48) {
+              // 邊緣向外推擠的黏土隆起
+              const t = 1 - (d - spreadR) / (spreadR * 0.48);
+              targetDisp = anim.targetDepth * 0.34 * Math.sin(t * Math.PI) * ease;
+            }
+            const delta = targetDisp - anim.lastDisp[i];
+            if (Math.abs(delta) > 0.0001) {
+              const nx = vx / len, ny = vy / len, nz = vz / len;
+              const nvx = vx + nx * delta, nvy = vy + ny * delta, nvz = vz + nz * delta;
+              const nLen = Math.hypot(nvx, nvy, nvz);
+              if (nLen > 0.085) {
+                posAttr.setXYZ(i, nvx, nvy, nvz);
+              }
+              anim.lastDisp[i] = targetDisp;
+            }
+          }
+          if (progress >= 1) anims.splice(ai, 1);
+        }
+        posAttr.needsUpdate = true;
+        ball.userData.geo.computeVertexNormals();
+      }
+    }
+    if (interactState.type === 'keycap' && interactState.capMesh) {
+      interactState.pressAnim = Math.max(0, interactState.pressAnim - dt * 7);
+      interactState.capMesh.position.y = 0.16 - interactState.pressAnim * 0.24;
+    }
+    // 彈珠汽水／可口可樂：傾斜倒出黏稠史萊姆動畫 ＋ 水感史萊姆局部凹陷回彈
+    if (interactState.type === 'ramune' || interactState.type === 'coca_cola') {
+      if (interactState.pourPhase === 'pouring') {
+        interactState.pourTimer += dt;
+        const t = interactState.pourTimer;
+        const bg = interactState.bottleGroup;
+        const stream = interactState.pourStreamGroup;
+        const sMesh = interactState.slimeMesh;
+
+        // 階段 1：瓶子抬起並向右側上方傾斜（0 ~ 0.68s）
+        const tiltIn = THREE.MathUtils.clamp(t / 0.68, 0, 1);
+        const tiltEase = tiltIn * tiltIn * (3 - 2 * tiltIn);
+        // 階段 4：倒完後微微回正淡出（2.55 ~ 3.25s）
+        const exitOut = THREE.MathUtils.clamp((t - 2.55) / 0.70, 0, 1);
+        const exitEase = exitOut * exitOut * (3 - 2 * exitOut);
+
+        const targetRotZ = 2.18; // 約 125 度傾斜
+        bg.rotation.z = targetRotZ * tiltEase * (1 - exitEase * 0.85);
+        bg.position.x = 0.82 * tiltEase + exitEase * 0.95;
+        bg.position.y = 0.72 * tiltEase + exitEase * 0.45;
+
+        // 計算瓶口世界座標（相對於 activeToyGroup）
+        const mouthLocal = new THREE.Vector3(0, 0.92, 0);
+        mouthLocal.applyEuler(bg.rotation).add(bg.position);
+        const puddleTopY = -0.36;
+
+        // 內部液體逐漸減少
+        const drainProg = THREE.MathUtils.clamp((t - 0.50) / 1.75, 0, 1);
+        if (interactState.innerLiquidMesh) {
+          const remain = Math.max(0.01, 1 - drainProg);
+          interactState.innerLiquidMesh.scale.y = remain;
+          interactState.innerLiquidMesh.position.y = -(1 - remain) * 0.48;
+          interactState.innerLiquidMesh.visible = remain > 0.04;
+        }
+
+        // 階段 2 & 3：黏稠史萊姆流束（0.48 ~ 2.48s）
+        if (t >= 0.48 && t <= 2.48) {
+          stream.visible = true;
+          const flowIn = THREE.MathUtils.clamp((t - 0.48) / 0.34, 0, 1);
+          const flowEnd = THREE.MathUtils.clamp((t - 2.05) / 0.43, 0, 1);
+          // 流束頂端隨著收尾往下掉（斷開回縮效果）
+          const topX = THREE.MathUtils.lerp(mouthLocal.x, 0.04, flowEnd * flowEnd);
+          const topY = THREE.MathUtils.lerp(mouthLocal.y, puddleTopY + 0.05, flowEnd * flowEnd);
+          const botY = THREE.MathUtils.lerp(mouthLocal.y, puddleTopY, flowIn);
+          const botX = THREE.MathUtils.lerp(mouthLocal.x, 0.0, flowIn);
+          const dx = botX - topX;
+          const dy = botY - topY;
+          const len = Math.max(0.02, Math.hypot(dx, dy));
+
+          const midX = (topX + botX) * 0.5;
+          const midY = (topY + botY) * 0.5;
+          const thick = (1 - flowEnd * 0.72) * (0.85 + Math.sin(t * 14) * 0.14);
+
+          interactState.streamCore.position.set(midX, midY, 0);
+          interactState.streamCore.scale.set(thick, len, thick);
+          interactState.streamCore.rotation.z = Math.atan2(dy, dx) + Math.PI / 2;
+
+          // 流動中的史萊姆鼓包顆粒（表現黏稠重力牽引）
+          interactState.streamBlobs.forEach((b, idx) => {
+            const p = ((t * 2.2 + idx * 0.25) % 1);
+            const bx = THREE.MathUtils.lerp(topX, botX, p) + Math.sin(t * 9 + idx) * 0.025 * (1 - p);
+            const by = THREE.MathUtils.lerp(topY, botY, p);
+            const bs = (0.72 + Math.sin(p * Math.PI) * 0.55) * thick;
+            b.position.set(bx, by, 0);
+            b.scale.set(bs * 0.85, bs * 1.25, bs * 0.85);
+          });
+        } else {
+          stream.visible = false;
+        }
+
+        // 史萊姆灘從無到有長大，帶有 Q 彈晃動物理感
+        const growProg = THREE.MathUtils.clamp((t - 0.72) / 1.55, 0, 1);
+        const growEase = 1 - Math.pow(1 - growProg, 2.2);
+        const wobble = growProg > 0 ? Math.sin(t * 13) * 0.09 * Math.exp(-(t - 0.72) * 0.9) : 0;
+        const sx = Math.max(0.01, 1.15 * growEase + wobble);
+        const sy = Math.max(0.01, 0.55 * growEase - wobble * 0.65);
+        sMesh.scale.set(sx, sy, sx);
+
+        // 落地時產生輕微漣漪
+        if (growProg > 0.15 && growProg < 0.95 && Math.random() < 0.18) {
+          interactState.ripples.push({
+            center: new THREE.Vector3((Math.random() - 0.5) * 0.18, 0.85, (Math.random() - 0.5) * 0.18),
+            age: 0,
+            strength: 0.42
+          });
+          if (interactState.ripples.length > 5) interactState.ripples.shift();
+        }
+
+        if (t >= 3.25) {
+          interactState.pourPhase = 'done';
+          interactState.poured = true;
+          bg.visible = false;
+          stream.visible = false;
+          sMesh.scale.set(1.15, 0.55, 1.15);
+          const btn = document.getElementById('pour-btn');
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '👆 戳史萊姆「啵！」';
+          }
+          setBadgeUI(interactState.isRamune ? '🫧 天藍色氣泡史萊姆！戳一下啵聲！' : '🫧 焦糖色氣泡史萊姆！戳一下啵聲！', 'slime-mode');
+        }
+      }
+
+      if (interactState.ripples && interactState.ripples.length > 0) {
+        const posAttr = interactState.slimeGeo.attributes.position;
+        const base = interactState.slimeBasePos;
+        for (let r = interactState.ripples.length - 1; r >= 0; r--) {
+          interactState.ripples[r].age += dt;
+          if (interactState.ripples[r].age > 3.6) {
+            interactState.ripples.splice(r, 1);
+          }
+        }
+        if (interactState.ripples.length === 0) {
+          posAttr.array.set(base);
+          posAttr.needsUpdate = true;
+          interactState.slimeGeo.computeVertexNormals();
+          if (interactState.pourPhase === 'done') {
+            interactState.slimeMesh.scale.set(1.15, 0.55, 1.15);
+          }
+        } else {
+          for (let i = 0; i < posAttr.count; i++) {
+            const i3 = i * 3;
+            const bx = base[i3], by = base[i3 + 1], bz = base[i3 + 2];
+            const len = Math.hypot(bx, by, bz) || 1;
+            const nx = bx / len, ny = by / len, nz = bz / len;
+            let disp = 0;
+            for (let r = 0; r < interactState.ripples.length; r++) {
+              const rp = interactState.ripples[r];
+              const age = rp.age;
+              const dx = bx - rp.center.x;
+              const dy = by - rp.center.y;
+              const dz = bz - rp.center.z;
+              const d = Math.hypot(dx, dy, dz);
+              // 1) 點擊中心：保留較久的凹陷型變，慢慢回彈（黏稠水感）
+              const centerEnv = Math.exp(-(d * d) / 0.22);
+              const holdDent = -0.26 * centerEnv * Math.exp(-age * 1.15);
+              const slowSpring = -0.06 * centerEnv * Math.exp(-age * 1.85) * Math.cos(age * 4.2);
+              // 2) 向外慢速擴散的軟隆起與水波
+              const waveFront = age * 0.72;
+              const ringEnv = Math.exp(-Math.pow((d - waveFront) / 0.36, 2));
+              const spreadBulge = 0.095 * ringEnv * Math.exp(-age * 1.15);
+              const ringWave = 0.045 * ringEnv * Math.sin((d - waveFront) * 6.8) * Math.exp(-age * 1.45);
+              disp += (holdDent + slowSpring + spreadBulge + ringWave) * rp.strength;
+            }
+            posAttr.setXYZ(i, bx + nx * disp, by + ny * disp, bz + nz * disp);
+          }
+          posAttr.needsUpdate = true;
+          interactState.slimeGeo.computeVertexNormals();
+          if (interactState.pourPhase === 'done') {
+            const latest = interactState.ripples[interactState.ripples.length - 1];
+            const globalSpread = Math.exp(-latest.age * 1.55) * (0.75 + 0.25 * Math.cos(latest.age * 4.6));
+            interactState.slimeMesh.scale.set(
+              1.15 + Math.max(0, globalSpread * 0.09),
+              0.55 - Math.max(0, globalSpread * 0.065),
+              1.15 + Math.max(0, globalSpread * 0.09)
+            );
+          }
+        }
+      }
+    }
+    // 物理更新：已碎裂未脫落的蠟殼微微往外彈開傾斜；二次點擊後脫落並翻滾下墜
+    if (interactState.patches && interactState.patches.length > 0) {
+      for (let i = 0; i < interactState.patches.length; i++) {
+        const p = interactState.patches[i];
+        if (p.state === 'cracked') {
+          p.curOffset = THREE.MathUtils.lerp(p.curOffset, p.crackOffset, 0.22);
+          p.curTilt = THREE.MathUtils.lerp(p.curTilt, p.crackTiltAngle, 0.22);
+          p.curScale = THREE.MathUtils.lerp(p.curScale, 0.935, 0.22);
+          p.group.position.copy(p.restPos).addScaledVector(p.normal, p.curOffset);
+          p.group.setRotationFromAxisAngle(p.crackTiltAxis, p.curTilt);
+          p.group.scale.setScalar(p.curScale);
+        } else if (p.state === 'detached' && p.life > 0) {
+          p.vel.y -= 7.2 * dt;
+          p.group.position.addScaledVector(p.vel, dt);
+          p.group.rotation.x += p.rotVel.x * dt;
+          p.group.rotation.y += p.rotVel.y * dt;
+          p.group.rotation.z += p.rotVel.z * dt;
+          p.life -= dt * 0.72;
+          if (p.life <= 0.02) {
+            p.group.visible = false;
+            p.life = 0;
+          } else {
+            p.group.scale.setScalar(Math.min(1, p.life * 1.4));
+          }
+        }
+      }
+    }
+    for (let i = shardParticles.length - 1; i >= 0; i--) {
+      const p = shardParticles[i];
+      p.userData.vel.y -= 7.8 * dt;
+      p.position.addScaledVector(p.userData.vel, dt);
+      p.rotation.x += p.userData.rotVel.x * dt;
+      p.rotation.y += p.userData.rotVel.y * dt;
+      p.userData.life -= dt * 1.1;
+      if (p.userData.life <= 0) { squishStudioGroup.remove(p); shardParticles.splice(i, 1); }
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* ============================================================
+ * JS 11. Google 試算表串接相容性
+ * ============================================================ */
+function initSheetConnection() {
+  const statusEl = document.getElementById('sync-status');
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler((res) => {
+        statusEl.textContent = '🟢 已連線';
+        if (res && res.sheetUrl) {
+          const link = document.getElementById('sheet-url');
+          link.href = res.sheetUrl; link.style.display = 'inline';
+        }
+      })
+      .withFailureHandler(() => { statusEl.textContent = '🟡 待授權'; })
+      .getSheetInfo();
+  } else {
+    statusEl.textContent = '🟡 預覽模式';
+  }
+}
+
+function submitCatchRecord(toyId) {
+  const info = getVariantById(toyId);
+  const statusEl = document.getElementById('sync-status');
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    statusEl.textContent = '💾 儲存中...';
+    google.script.run
+      .withSuccessHandler(() => { statusEl.textContent = '🟢 已儲存'; })
+      .withFailureHandler(() => { statusEl.textContent = '⚠️ 寫入失敗'; })
+      .saveCatchRecord(info.name, attempts, detectedRealDevice);
+  } else {
+    statusEl.textContent = '🟡 本機已記錄';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadCollection();
+  const mode = detectPlayerDevice();
+  detectedRealDevice = mode === 'mobile' ? '手機／平板' : '電腦版';
+  applyLayoutMode(mode, false);
+  initThree();
+  initSheetConnection();
+});
+</script>
+</body>
+</html>
